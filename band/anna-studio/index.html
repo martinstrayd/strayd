@@ -1,0 +1,147 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STRAYD • Anna Studio — Band & Song Promo Builder</title>
+  <style>
+    :root { --bg:#0b0e14; --panel:#121722; --panel-2:#182030; --text:#eef2f7; --muted:#9aa6bd; --accent:#7dd3fc; --accent-2:#a3e635; --border:rgba(255,255,255,0.1); }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    header { padding:18px 24px; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; }
+    h1 { margin:0; font-size:1.15rem; }
+    .sub { color:var(--muted); font-size:0.85rem; }
+    .wrap { max-width:1100px; margin:20px auto; padding:0 20px 40px; display:grid; grid-template-columns:330px 1fr; gap:20px; }
+    @media (max-width:840px) { .wrap { grid-template-columns:1fr; } }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px; }
+    label { display:block; font-size:0.8rem; color:var(--muted); margin-bottom:6px; }
+    input, select, textarea, button { width:100%; border-radius:8px; border:1px solid var(--border); background:var(--panel-2); color:var(--text); padding:9px 11px; font-size:0.9rem; }
+    textarea { min-height:110px; font-family:ui-monospace,monospace; font-size:0.82rem; }
+    button { cursor:pointer; background:var(--accent); color:#071018; font-weight:700; border:none; margin-top:8px; }
+    button.secondary { background:var(--panel-2); color:var(--text); border:1px solid var(--border); }
+    .promo-preview { display:grid; grid-template-columns:210px 1fr; gap:18px; align-items:start; }
+    @media (max-width:640px) { .promo-preview { grid-template-columns:1fr; } }
+    .art-box { width:100%; aspect-ratio:1/1; border-radius:10px; overflow:hidden; background:#090c12; border:1px solid var(--border); }
+    .art-box img { width:100%; height:100%; object-fit:cover; display:block; }
+    .pill { display:inline-block; font-size:0.75rem; padding:3px 9px; border-radius:999px; background:rgba(163,230,53,0.14); color:var(--accent-2); margin-bottom:8px; }
+    .row { margin-bottom:12px; }
+    .status { font-size:0.8rem; color:var(--muted); margin-top:8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>STRAYD • ANNA STUDIO</h1>
+      <div class="sub">Song Promo Builder • Uses martinstrayd/artist/store-art/ only (leaves buyer-zips untouched)</div>
+    </div>
+    <div class="sub"><code>band/anna-studio/</code></div>
+  </header>
+  <div class="wrap">
+    <section class="card">
+      <div class="row">
+        <label for="artBase">Cover Art Base URL (store-art)</label>
+        <input id="artBase" value="https://raw.githubusercontent.com/martinstrayd/artist/main/store-art/" />
+      </div>
+      <div class="row">
+        <label for="buyUrl">Direct Purchase Link</label>
+        <input id="buyUrl" value="https://www.paypal.com/paypalme/martinstrayd" />
+      </div>
+      <div class="row">
+        <label for="songSelect">Track Slice</label>
+        <select id="songSelect"></select>
+      </div>
+      <div class="row">
+        <label for="channelSelect">Channel</label>
+        <select id="channelSelect">
+          <option value="x">X / Short Post</option>
+          <option value="fb">Facebook / Community</option>
+          <option value="reel">Reel / Short Video Caption</option>
+        </select>
+      </div>
+      <button id="genBtn">Generate Promo Draft</button>
+      <button id="copyBtn" class="secondary">Copy Post Text</button>
+      <div class="row" style="margin-top:12px;">
+        <label for="customTitles">Paste Track Titles (Small Batch, One Per Line)</label>
+        <textarea id="customTitles" placeholder="Adhd I Can Do That (Travillen Disorder)&#10;Always Hard (Backstage Knee Pads)&#10;Andaman Escape"></textarea>
+      </div>
+      <button id="loadCustomBtn" class="secondary">Load Batch</button>
+      <div id="statusMsg" class="status">Ready.</div>
+    </section>
+    <section class="card">
+      <div class="pill">MP3 + ARTWORK EDITION • PERSONAL SHARING ALLOWED</div>
+      <div class="promo-preview">
+        <div class="art-box"><img id="artImg" alt="Song Cover Art" /></div>
+        <div>
+          <h2 id="songTitleHeading" style="margin:0 0 6px;font-size:1.3rem;"></h2>
+          <div id="artPathText" class="sub" style="margin-bottom:10px;word-break:break-all;"></div>
+          <label for="promoOut">Promo Post</label>
+          <textarea id="promoOut" style="min-height:170px;"></textarea>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+    const STARTER = [
+      "Adhd I Can Do That (Travillen Disorder)",
+      "Always Hard (Backstage Knee Pads)",
+      "Andaman Escape",
+      "Angelic Gorilla (Fantasy Mix)",
+      "Bad Habits (I Found Nun)"
+    ];
+    const songSelect = document.getElementById("songSelect");
+    const channelSelect = document.getElementById("channelSelect");
+    const artBase = document.getElementById("artBase");
+    const buyUrl = document.getElementById("buyUrl");
+    const artImg = document.getElementById("artImg");
+    const songTitleHeading = document.getElementById("songTitleHeading");
+    const artPathText = document.getElementById("artPathText");
+    const promoOut = document.getElementById("promoOut");
+    const statusMsg = document.getElementById("statusMsg");
+
+    function artInfo(title) {
+      const base = artBase.value.trim().replace(/\/?$/, "/");
+      const file = `Martin Strayd - ${title}.png`;
+      return { file, url: base + encodeURIComponent(file) };
+    }
+    function setTracks(list) {
+      songSelect.innerHTML = "";
+      list.forEach((t, i) => {
+        const o = document.createElement("option");
+        o.value = t;
+        o.textContent = `${i + 1}. ${t}`;
+        songSelect.appendChild(o);
+      });
+      render();
+    }
+    function makeCopy(title, ch, link, url) {
+      if (ch === "x") return `"${title}" — Martin Strayd\nMP3 + high-res cover art. Own & share with friends.\nBuy: ${link}\nArt: ${url}`;
+      if (ch === "reel") return `Spotlight: "${title}" — Martin Strayd\nDirect MP3 + artwork bundle (personal use & friend-sharing included).\nGet it: ${link}`;
+      return `Martin Strayd — "${title}"\nDirect digital CD edition (MP3 + high-res artwork). Yours to keep & share with friends (no resale).\nLink: ${link}`;
+    }
+    function render() {
+      const title = songSelect.value || STARTER[0];
+      const { file, url } = artInfo(title);
+      songTitleHeading.textContent = title;
+      artPathText.textContent = `store-art/${file}`;
+      artImg.src = url;
+      promoOut.value = makeCopy(title, channelSelect.value, buyUrl.value.trim(), url);
+    }
+    document.getElementById("genBtn").addEventListener("click", render);
+    songSelect.addEventListener("change", render);
+    channelSelect.addEventListener("change", render);
+    buyUrl.addEventListener("input", render);
+    artBase.addEventListener("input", render);
+    document.getElementById("loadCustomBtn").addEventListener("click", () => {
+      const lines = document.getElementById("customTitles").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) { statusMsg.textContent = "Paste at least one title first."; return; }
+      setTracks(lines);
+      statusMsg.textContent = `Loaded ${lines.length} track(s).`;
+    });
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(promoOut.value); statusMsg.textContent = "Copied!"; }
+      catch { statusMsg.textContent = "Copy manually from box."; }
+    });
+    setTracks(STARTER);
+  </script>
+</body>
+</html>
