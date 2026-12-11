@@ -1,106 +1,297 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Martin Strayd Guitar Tabs</title>
 
 <style>
 body{
-    font-family:Arial;
-    margin:0;
-    display:flex;
-    height:100vh;
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f5f2ea;
+ color:#222;
+ display:flex;
+ height:100vh;
 }
 
-#left{
-    width:300px;
-    overflow:auto;
-    background:#222;
-    color:white;
+#songs{
+ width:320px;
+ overflow:auto;
+ border-right:1px solid #ccc;
+ background:#faf7f1;
 }
 
-#left div{
-    padding:12px;
-    cursor:pointer;
-    border-bottom:1px solid #444;
+#search{
+ width:calc(100% - 20px);
+ margin:10px;
+ padding:10px;
 }
 
-#left div:hover{
-    background:#444;
+.song{
+ padding:12px;
+ border-bottom:1px solid #ddd;
+ cursor:pointer;
 }
 
-#right{
-    flex:1;
-    padding:20px;
-    overflow:auto;
+.song:hover{
+ background:#ece7dd;
+}
+
+.song.active{
+ background:#d9d1c3;
+ font-weight:bold;
+}
+
+#content{
+ flex:1;
+ display:flex;
+ overflow:hidden;
+}
+
+#tabs{
+ flex:1;
+ overflow:auto;
+ padding:20px;
+}
+
+#side{
+ width:420px;
+ border-left:1px solid #ccc;
+ background:#f8f4ed;
+ overflow:auto;
+ padding:20px;
+}
+
+#title{
+ margin-top:0;
 }
 
 pre{
-    white-space:pre-wrap;
-    font-family:Consolas,monospace;
-    font-size:16px;
+ font-family:Consolas,Cascadia Mono,monospace;
+ font-size:16px;
+ white-space:pre;
+}
+
+.download{
+ display:block;
+ margin-bottom:10px;
+ padding:10px;
+ background:#2e7d32;
+ color:white;
+ text-decoration:none;
+ border-radius:4px;
+}
+
+video{
+ width:100%;
+ margin-bottom:20px;
+}
+
+@media(max-width:900px){
+
+ body{
+  flex-direction:column;
+ }
+
+ #songs{
+  width:100%;
+  height:220px;
+ }
+
+ #content{
+  flex-direction:column;
+ }
+
+ #side{
+  width:auto;
+  border-left:none;
+  border-top:1px solid #ccc;
+ }
+
 }
 </style>
-</head>
 
+</head>
 <body>
 
-<div id="left"></div>
+<div id="songs">
 
-<div id="right">
+<input
+id="search"
+placeholder="Search Songs">
 
-<h1 id="title">Choose a song</h1>
+<div id="songlist">
+Loading...
+</div>
 
-<pre id="tabs"></pre>
+</div>
+
+<div id="content">
+
+<div id="tabs">
+
+<h2 id="title">
+Loading...
+</h2>
+
+<pre id="tabtext">
+Loading...
+</pre>
+
+</div>
+
+<div id="side">
+
+<h3>Downloads</h3>
+
+<div id="downloads"></div>
+
+<div id="video"></div>
+
+</div>
 
 </div>
 
 <script>
 
-const songs = [{"folder":"Christmas_Snow_and_Blow_Edit_1","title":"Christmas_Snow_and_Blow_Edit_1"},{"folder":"kundacafe-martin-strayd-singles","title":"kundacafe-martin-strayd-singles"}];
+let SONGS=[];
+let CURRENT='';
 
-const menu =
-document.getElementById('left');
+fetch('songs.json')
+.then(r=>r.json())
+.then(data=>{
 
-songs.forEach(song=>{
+ SONGS=data;
 
- const item =
- document.createElement('div');
+ renderSongs('');
 
- item.textContent =
- song.title;
+ const def=
+  data.find(x=>x.default) ||
+  data[0];
 
- item.onclick =
- ()=>loadSong(song);
-
- menu.appendChild(item);
+ if(def){
+   loadSong(def.folder);
+ }
 
 });
 
-async function loadSong(song){
+function renderSongs(search){
 
- document.getElementById('title')
- .textContent =
+ let html='';
+
+ SONGS
+ .filter(x=>
+   x.title
+   .toLowerCase()
+   .includes(search.toLowerCase())
+ )
+ .forEach(song=>{
+
+   html+=`
+   <div
+   class="song ${song.folder===CURRENT?'active':''}"
+   onclick="loadSong('${song.folder}')">
+   ${song.title}
+   </div>
+   `;
+
+ });
+
+ document
+ .getElementById('songlist')
+ .innerHTML=html;
+
+}
+
+document
+.getElementById('search')
+.addEventListener('input',e=>{
+
+ renderSongs(e.target.value);
+
+});
+
+async function loadSong(folder){
+
+ CURRENT=folder;
+
+ const song=
+ SONGS.find(x=>
+ x.folder===folder);
+
+ renderSongs(
+ document.getElementById('search').value
+ );
+
+ document
+ .getElementById('title')
+ .textContent=
  song.title;
 
  try{
 
-   const text =
+   const tab=
    await fetch(
-     song.folder+'/tab.txt'
-   ).then(r=>r.text());
+   folder+'/tab.txt')
+   .then(r=>r.text());
 
    document
-   .getElementById('tabs')
-   .textContent =
-   text;
+   .getElementById('tabtext')
+   .textContent=
+   tab;
 
- }catch(e){
+ }catch{
 
    document
-   .getElementById('tabs')
-   .textContent =
-   'Unable to load tab.';
+   .getElementById('tabtext')
+   .textContent=
+   'Unable to load tab.txt';
+
+ }
+
+ let downloads='';
+
+ if(song.gp5){
+
+ downloads+=`
+ <a class="download"
+ href="${folder}/tab.gp5">
+ Download GP5
+ </a>`;
+
+ }
+
+ if(song.midi){
+
+ downloads+=`
+ <a class="download"
+ href="${folder}/performance.mid">
+ Download MIDI
+ </a>`;
+
+ }
+
+ document
+ .getElementById('downloads')
+ .innerHTML=
+ downloads;
+
+ if(song.video){
+
+ document
+ .getElementById('video')
+ .innerHTML=
+
+ `<video controls>
+   <source src="${song.video}">
+  </video>`;
+
+ }else{
+
+ document
+ .getElementById('video')
+ .innerHTML='';
 
  }
 
