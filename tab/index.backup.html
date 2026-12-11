@@ -1,0 +1,112 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Martin Strayd Guitar Tabs</title>
+
+<style>
+body{
+    font-family:Arial;
+    margin:0;
+    display:flex;
+    height:100vh;
+}
+
+#left{
+    width:300px;
+    overflow:auto;
+    background:#222;
+    color:white;
+}
+
+#left div{
+    padding:12px;
+    cursor:pointer;
+    border-bottom:1px solid #444;
+}
+
+#left div:hover{
+    background:#444;
+}
+
+#right{
+    flex:1;
+    padding:20px;
+    overflow:auto;
+}
+
+pre{
+    white-space:pre-wrap;
+    font-family:Consolas,monospace;
+    font-size:16px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="left"></div>
+
+<div id="right">
+
+<h1 id="title">Choose a song</h1>
+
+<pre id="tabs"></pre>
+
+</div>
+
+<script>
+
+const songs = [{"folder":"Christmas_Snow_and_Blow_Edit_1","title":"Christmas_Snow_and_Blow_Edit_1"},{"folder":"kundacafe-martin-strayd-singles","title":"kundacafe-martin-strayd-singles"}];
+
+const menu =
+document.getElementById('left');
+
+songs.forEach(song=>{
+
+ const item =
+ document.createElement('div');
+
+ item.textContent =
+ song.title;
+
+ item.onclick =
+ ()=>loadSong(song);
+
+ menu.appendChild(item);
+
+});
+
+async function loadSong(song){
+
+ document.getElementById('title')
+ .textContent =
+ song.title;
+
+ try{
+
+   const text =
+   await fetch(
+     song.folder+'/tab.txt'
+   ).then(r=>r.text());
+
+   document
+   .getElementById('tabs')
+   .textContent =
+   text;
+
+ }catch(e){
+
+   document
+   .getElementById('tabs')
+   .textContent =
+   'Unable to load tab.';
+
+ }
+
+}
+
+</script>
+
+</body>
+</html>
