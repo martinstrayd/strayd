@@ -1,0 +1,18 @@
+﻿[
+    {
+        "title":  "Christmas_Snow_and_Blow_Edit_1",
+        "folder":  "Christmas_Snow_and_Blow_Edit_1",
+        "default":  false,
+        "video":  "",
+        "gp5":  true,
+        "midi":  true
+    },
+    {
+        "title":  "kundacafe martin strayd singles",
+        "folder":  "kundacafe-martin-strayd-singles",
+        "default":  true,
+        "video":  "",
+        "gp5":  true,
+        "midi":  true
+    }
+]
