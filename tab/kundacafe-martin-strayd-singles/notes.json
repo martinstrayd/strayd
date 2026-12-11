@@ -1,0 +1,5473 @@
+{
+  "source": "kundacafe-martin-strayd-singles.mp4",
+  "tuning_low_to_high": [
+    "E2",
+    "A2",
+    "D3",
+    "G3",
+    "B3",
+    "E4"
+  ],
+  "capo": 0,
+  "events": [
+    {
+      "time": 0.06966,
+      "notes": [
+        {
+          "start": 0.06966,
+          "end": 0.15093,
+          "pitch": 43,
+          "strength": 0.43,
+          "velocity": 64,
+          "string": 6,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 0.16254,
+      "notes": [
+        {
+          "start": 0.16254,
+          "end": 0.31347,
+          "pitch": 66,
+          "strength": 0.439,
+          "velocity": 65,
+          "string": 2,
+          "fret": 7
+        },
+        {
+          "start": 0.17415,
+          "end": 0.3483,
+          "pitch": 50,
+          "strength": 0.398,
+          "velocity": 62,
+          "string": 5,
+          "fret": 5
+        },
+        {
+          "start": 0.17415,
+          "end": 0.32508,
+          "pitch": 69,
+          "strength": 0.445,
+          "velocity": 66,
+          "string": 1,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 0.24381,
+      "notes": [
+        {
+          "start": 0.24381,
+          "end": 0.35991,
+          "pitch": 44,
+          "strength": 0.394,
+          "velocity": 62,
+          "string": 6,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 0.38313,
+      "notes": [
+        {
+          "start": 0.38313,
+          "end": 0.47601,
+          "pitch": 64,
+          "strength": 0.367,
+          "velocity": 59,
+          "string": 1,
+          "fret": 0
+        },
+        {
+          "start": 0.39474,
+          "end": 0.49923,
+          "pitch": 44,
+          "strength": 0.393,
+          "velocity": 61,
+          "string": 6,
+          "fret": 4
+        },
+        {
+          "start": 0.39474,
+          "end": 0.49923,
+          "pitch": 60,
+          "strength": 0.509,
+          "velocity": 71,
+          "string": 3,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 0.49923,
+      "notes": [
+        {
+          "start": 0.49923,
+          "end": 1.30032,
+          "pitch": 45,
+          "strength": 0.582,
+          "velocity": 77,
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "start": 0.49923,
+          "end": 0.88236,
+          "pitch": 61,
+          "strength": 0.424,
+          "velocity": 64,
+          "string": 2,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 0.88236,
+      "notes": [
+        {
+          "start": 0.88236,
+          "end": 1.05651,
+          "pitch": 60,
+          "strength": 0.48,
+          "velocity": 68,
+          "string": 2,
+          "fret": 1
+        }
+      ]
+    },
+    {
+      "time": 1.30032,
+      "notes": [
+        {
+          "start": 1.30032,
+          "end": 1.57896,
+          "pitch": 45,
+          "strength": 0.628,
+          "velocity": 80,
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "start": 1.30032,
+          "end": 1.5093,
+          "pitch": 52,
+          "strength": 0.423,
+          "velocity": 64,
+          "string": 4,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 1.53252,
+      "notes": [
+        {
+          "start": 1.53252,
+          "end": 1.70667,
+          "pitch": 60,
+          "strength": 0.469,
+          "velocity": 67,
+          "string": 2,
+          "fret": 1
+        }
+      ]
+    },
+    {
+      "time": 1.57896,
+      "notes": [
+        {
+          "start": 1.57896,
+          "end": 1.75311,
+          "pitch": 45,
+          "strength": 0.615,
+          "velocity": 79,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 1.75311,
+      "notes": [
+        {
+          "start": 1.75311,
+          "end": 2.20718,
+          "pitch": 45,
+          "strength": 0.588,
+          "velocity": 77,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 1.98659,
+      "notes": [
+        {
+          "start": 1.98659,
+          "end": 2.07947,
+          "pitch": 54,
+          "strength": 0.343,
+          "velocity": 57,
+          "string": 4,
+          "fret": 4
+        },
+        {
+          "start": 1.9982,
+          "end": 2.18396,
+          "pitch": 42,
+          "strength": 0.466,
+          "velocity": 67,
+          "string": 6,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 2.20718,
+      "notes": [
+        {
+          "start": 2.20718,
+          "end": 2.43938,
+          "pitch": 45,
+          "strength": 0.681,
+          "velocity": 84,
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "start": 2.20718,
+          "end": 2.52065,
+          "pitch": 52,
+          "strength": 0.398,
+          "velocity": 62,
+          "string": 4,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 2.43938,
+      "notes": [
+        {
+          "start": 2.43938,
+          "end": 3.12437,
+          "pitch": 45,
+          "strength": 0.698,
+          "velocity": 86,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 2.71802,
+      "notes": [
+        {
+          "start": 2.71802,
+          "end": 2.95022,
+          "pitch": 57,
+          "strength": 0.446,
+          "velocity": 66,
+          "string": 3,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 2.88056,
+      "notes": [
+        {
+          "start": 2.88056,
+          "end": 3.06632,
+          "pitch": 54,
+          "strength": 0.417,
+          "velocity": 63,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 2.95022,
+      "notes": [
+        {
+          "start": 2.95022,
+          "end": 3.12437,
+          "pitch": 57,
+          "strength": 0.678,
+          "velocity": 84,
+          "string": 3,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 3.10115,
+      "notes": [
+        {
+          "start": 3.10115,
+          "end": 3.58877,
+          "pitch": 52,
+          "strength": 0.339,
+          "velocity": 57,
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "start": 3.11276,
+          "end": 3.24047,
+          "pitch": 59,
+          "strength": 0.387,
+          "velocity": 61,
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "start": 3.12437,
+          "end": 3.57716,
+          "pitch": 45,
+          "strength": 0.691,
+          "velocity": 85,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 3.57716,
+      "notes": [
+        {
+          "start": 3.57716,
+          "end": 3.92546,
+          "pitch": 45,
+          "strength": 0.506,
+          "velocity": 71,
+          "string": 6,
+          "fret": 5
+        },
+        {
+          "start": 3.57716,
+          "end": 3.7397,
+          "pitch": 61,
+          "strength": 0.404,
+          "velocity": 62,
+          "string": 2,
+          "fret": 2
+        },
+        {
+          "start": 3.57716,
+          "end": 3.91385,
+          "pitch": 64,
+          "strength": 0.446,
+          "velocity": 66,
+          "string": 1,
+          "fret": 0
+        },
+        {
+          "start": 3.58877,
+          "end": 3.69326,
+          "pitch": 52,
+          "strength": 0.474,
+          "velocity": 68,
+          "string": 4,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 3.79775,
+      "notes": [
+        {
+          "start": 3.79775,
+          "end": 3.9964,
+          "pitch": 49,
+          "strength": 0.51,
+          "velocity": 71,
+          "string": 5,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 4.01962,
+      "notes": [
+        {
+          "start": 4.01962,
+          "end": 4.26343,
+          "pitch": 50,
+          "strength": 0.655,
+          "velocity": 82,
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "start": 4.01962,
+          "end": 4.68139,
+          "pitch": 57,
+          "strength": 0.343,
+          "velocity": 57,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "start": 4.01962,
+          "end": 4.20538,
+          "pitch": 66,
+          "strength": 0.439,
+          "velocity": 65,
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 4.26343,
+      "notes": [
+        {
+          "start": 4.26343,
+          "end": 4.50724,
+          "pitch": 50,
+          "strength": 0.674,
+          "velocity": 84,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 4.50724,
+      "notes": [
+        {
+          "start": 4.50724,
+          "end": 4.693,
+          "pitch": 50,
+          "strength": 0.411,
+          "velocity": 63,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 4.68139,
+      "notes": [
+        {
+          "start": 4.68139,
+          "end": 4.90198,
+          "pitch": 42,
+          "strength": 0.383,
+          "velocity": 61,
+          "string": 6,
+          "fret": 2
+        },
+        {
+          "start": 4.693,
+          "end": 4.8091,
+          "pitch": 54,
+          "strength": 0.357,
+          "velocity": 59,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 4.97164,
+      "notes": [
+        {
+          "start": 4.97164,
+          "end": 5.11096,
+          "pitch": 49,
+          "strength": 0.488,
+          "velocity": 69,
+          "string": 5,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 5.37799,
+      "notes": [
+        {
+          "start": 5.37799,
+          "end": 5.45926,
+          "pitch": 42,
+          "strength": 0.404,
+          "velocity": 62,
+          "string": 6,
+          "fret": 2
+        },
+        {
+          "start": 5.3896,
+          "end": 5.58697,
+          "pitch": 50,
+          "strength": 0.546,
+          "velocity": 74,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 5.84239,
+      "notes": [
+        {
+          "start": 5.84239,
+          "end": 6.09909,
+          "pitch": 50,
+          "strength": 0.35,
+          "velocity": 58,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 6.09909,
+      "notes": [
+        {
+          "start": 6.09909,
+          "end": 6.30807,
+          "pitch": 50,
+          "strength": 0.386,
+          "velocity": 61,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 6.18036,
+      "notes": [
+        {
+          "start": 6.18036,
+          "end": 6.459,
+          "pitch": 45,
+          "strength": 0.546,
+          "velocity": 74,
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "start": 6.19197,
+          "end": 6.27324,
+          "pitch": 57,
+          "strength": 0.413,
+          "velocity": 63,
+          "string": 3,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 6.27324,
+      "notes": [
+        {
+          "start": 6.27324,
+          "end": 6.36612,
+          "pitch": 57,
+          "strength": 0.382,
+          "velocity": 61,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "start": 6.30807,
+          "end": 6.459,
+          "pitch": 50,
+          "strength": 0.412,
+          "velocity": 63,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 6.76086,
+      "notes": [
+        {
+          "start": 6.76086,
+          "end": 7.20204,
+          "pitch": 50,
+          "strength": 0.555,
+          "velocity": 74,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 7.20204,
+      "notes": [
+        {
+          "start": 7.20204,
+          "end": 7.49229,
+          "pitch": 50,
+          "strength": 0.516,
+          "velocity": 71,
+          "string": 5,
+          "fret": 5
+        },
+        {
+          "start": 7.20204,
+          "end": 7.35297,
+          "pitch": 57,
+          "strength": 0.297,
+          "velocity": 54,
+          "string": 4,
+          "fret": 7
+        },
+        {
+          "start": 7.21365,
+          "end": 7.43424,
+          "pitch": 66,
+          "strength": 0.542,
+          "velocity": 73,
+          "string": 2,
+          "fret": 7
+        },
+        {
+          "start": 7.21365,
+          "end": 7.42263,
+          "pitch": 69,
+          "strength": 0.513,
+          "velocity": 71,
+          "string": 1,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 7.49229,
+      "notes": [
+        {
+          "start": 7.49229,
+          "end": 7.62,
+          "pitch": 47,
+          "strength": 0.528,
+          "velocity": 72,
+          "string": 5,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 7.66644,
+      "notes": [
+        {
+          "start": 7.66644,
+          "end": 7.86381,
+          "pitch": 61,
+          "strength": 0.503,
+          "velocity": 70,
+          "string": 2,
+          "fret": 2
+        },
+        {
+          "start": 7.66644,
+          "end": 7.82898,
+          "pitch": 64,
+          "strength": 0.45,
+          "velocity": 66,
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 8.02763,
+      "notes": [
+        {
+          "start": 8.02763,
+          "end": 8.49203,
+          "pitch": 48,
+          "strength": 0.573,
+          "velocity": 76,
+          "string": 5,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 8.35271,
+      "notes": [
+        {
+          "start": 8.35271,
+          "end": 8.49203,
+          "pitch": 42,
+          "strength": 0.389,
+          "velocity": 61,
+          "string": 6,
+          "fret": 2
+        },
+        {
+          "start": 8.35271,
+          "end": 8.48042,
+          "pitch": 54,
+          "strength": 0.414,
+          "velocity": 63,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 8.49203,
+      "notes": [
+        {
+          "start": 8.49203,
+          "end": 8.5733,
+          "pitch": 48,
+          "strength": 0.565,
+          "velocity": 75,
+          "string": 5,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 8.5733,
+      "notes": [
+        {
+          "start": 8.5733,
+          "end": 9.30473,
+          "pitch": 45,
+          "strength": 0.525,
+          "velocity": 72,
+          "string": 6,
+          "fret": 5
+        },
+        {
+          "start": 8.5733,
+          "end": 8.99126,
+          "pitch": 48,
+          "strength": 0.579,
+          "velocity": 76,
+          "string": 5,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 8.81711,
+      "notes": [
+        {
+          "start": 8.81711,
+          "end": 9.0377,
+          "pitch": 52,
+          "strength": 0.381,
+          "velocity": 60,
+          "string": 4,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 9.07253,
+      "notes": [
+        {
+          "start": 9.07253,
+          "end": 9.20024,
+          "pitch": 49,
+          "strength": 0.581,
+          "velocity": 76,
+          "string": 5,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 9.30473,
+      "notes": [
+        {
+          "start": 9.30473,
+          "end": 9.47888,
+          "pitch": 42,
+          "strength": 0.382,
+          "velocity": 61,
+          "string": 6,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 9.46727,
+      "notes": [
+        {
+          "start": 9.46727,
+          "end": 9.69947,
+          "pitch": 45,
+          "strength": 0.609,
+          "velocity": 79,
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "start": 9.47888,
+          "end": 9.69947,
+          "pitch": 42,
+          "strength": 0.648,
+          "velocity": 82,
+          "string": 6,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 9.69947,
+      "notes": [
+        {
+          "start": 9.69947,
+          "end": 10.03744,
+          "pitch": 45,
+          "strength": 0.655,
+          "velocity": 82,
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "start": 9.72269,
+          "end": 9.87362,
+          "pitch": 52,
+          "strength": 0.418,
+          "velocity": 63,
+          "string": 4,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 10.15354,
+      "notes": [
+        {
+          "start": 10.15354,
+          "end": 10.30447,
+          "pitch": 54,
+          "strength": 0.47,
+          "velocity": 68,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 10.19998,
+      "notes": [
+        {
+          "start": 10.19998,
+          "end": 10.4554,
+          "pitch": 45,
+          "strength": 0.643,
+          "velocity": 81,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 10.4554,
+      "notes": [
+        {
+          "start": 10.4554,
+          "end": 10.66438,
+          "pitch": 48,
+          "strength": 0.554,
+          "velocity": 74,
+          "string": 5,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 10.72243,
+      "notes": [
+        {
+          "start": 10.72243,
+          "end": 10.83853,
+          "pitch": 45,
+          "strength": 0.592,
+          "velocity": 77,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 10.82692,
+      "notes": [
+        {
+          "start": 10.82692,
+          "end": 11.04751,
+          "pitch": 61,
+          "strength": 0.561,
+          "velocity": 75,
+          "string": 3,
+          "fret": 6
+        },
+        {
+          "start": 10.83853,
+          "end": 11.24488,
+          "pitch": 45,
+          "strength": 0.514,
+          "velocity": 71,
+          "string": 6,
+          "fret": 5
+        },
+        {
+          "start": 10.83853,
+          "end": 10.94302,
+          "pitch": 52,
+          "strength": 0.311,
+          "velocity": 55,
+          "string": 5,
+          "fret": 7
+        },
+        {
+          "start": 10.83853,
+          "end": 11.09395,
+          "pitch": 64,
+          "strength": 0.482,
+          "velocity": 69,
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "start": 10.83853,
+          "end": 11.02429,
+          "pitch": 69,
+          "strength": 0.446,
+          "velocity": 66,
+          "string": 1,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 11.53513,
+      "notes": [
+        {
+          "start": 11.53513,
+          "end": 11.88343,
+          "pitch": 40,
+          "strength": 0.576,
+          "velocity": 76,
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "start": 11.54674,
+          "end": 11.86021,
+          "pitch": 52,
+          "strength": 0.441,
+          "velocity": 65,
+          "string": 4,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 11.86021,
+      "notes": [
+        {
+          "start": 11.86021,
+          "end": 11.93115,
+          "pitch": 52,
+          "strength": 0.397,
+          "velocity": 62,
+          "string": 4,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 11.91826,
+      "notes": [
+        {
+          "start": 11.91826,
+          "end": 12.00081,
+          "pitch": 49,
+          "strength": 0.397,
+          "velocity": 62,
+          "string": 5,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 12.01242,
+      "notes": [
+        {
+          "start": 12.01242,
+          "end": 12.1053,
+          "pitch": 49,
+          "strength": 0.563,
+          "velocity": 75,
+          "string": 5,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 12.1053,
+      "notes": [
+        {
+          "start": 12.1053,
+          "end": 12.18657,
+          "pitch": 47,
+          "strength": 0.379,
+          "velocity": 60,
+          "string": 5,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 12.20979,
+      "notes": [
+        {
+          "start": 12.20979,
+          "end": 12.32589,
+          "pitch": 44,
+          "strength": 0.475,
+          "velocity": 68,
+          "string": 6,
+          "fret": 4
+        },
+        {
+          "start": 12.20979,
+          "end": 12.31428,
+          "pitch": 56,
+          "strength": 0.45,
+          "velocity": 66,
+          "string": 3,
+          "fret": 1
+        }
+      ]
+    },
+    {
+      "time": 12.41877,
+      "notes": [
+        {
+          "start": 12.41877,
+          "end": 12.51165,
+          "pitch": 48,
+          "strength": 0.315,
+          "velocity": 55,
+          "string": 5,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 13.13859,
+      "notes": [
+        {
+          "start": 13.13859,
+          "end": 13.31274,
+          "pitch": 54,
+          "strength": 0.692,
+          "velocity": 85,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 13.4985,
+      "notes": [
+        {
+          "start": 13.4985,
+          "end": 13.57977,
+          "pitch": 54,
+          "strength": 0.484,
+          "velocity": 69,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 13.78875,
+      "notes": [
+        {
+          "start": 13.78875,
+          "end": 13.94096,
+          "pitch": 52,
+          "strength": 0.778,
+          "velocity": 92,
+          "string": 4,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 13.94096,
+      "notes": [
+        {
+          "start": 13.94096,
+          "end": 14.02223,
+          "pitch": 50,
+          "strength": 0.394,
+          "velocity": 62,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 14.09189,
+      "notes": [
+        {
+          "start": 14.09189,
+          "end": 14.34731,
+          "pitch": 52,
+          "strength": 0.804,
+          "velocity": 94,
+          "string": 4,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 14.34731,
+      "notes": [
+        {
+          "start": 14.34731,
+          "end": 14.42858,
+          "pitch": 53,
+          "strength": 0.349,
+          "velocity": 58,
+          "string": 4,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 14.46341,
+      "notes": [
+        {
+          "start": 14.46341,
+          "end": 14.69561,
+          "pitch": 40,
+          "strength": 0.752,
+          "velocity": 90,
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "start": 14.46341,
+          "end": 14.57951,
+          "pitch": 47,
+          "strength": 0.285,
+          "velocity": 53,
+          "string": 5,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 14.69561,
+      "notes": [
+        {
+          "start": 14.69561,
+          "end": 14.88137,
+          "pitch": 42,
+          "strength": 0.717,
+          "velocity": 87,
+          "string": 6,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 14.88137,
+      "notes": [
+        {
+          "start": 14.88137,
+          "end": 14.97425,
+          "pitch": 44,
+          "strength": 0.676,
+          "velocity": 84,
+          "string": 6,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 14.98586,
+      "notes": [
+        {
+          "start": 14.98586,
+          "end": 15.1484,
+          "pitch": 44,
+          "strength": 0.754,
+          "velocity": 90,
+          "string": 6,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 15.1484,
+      "notes": [
+        {
+          "start": 15.1484,
+          "end": 16.2178,
+          "pitch": 45,
+          "strength": 0.724,
+          "velocity": 88,
+          "string": 6,
+          "fret": 5
+        },
+        {
+          "start": 15.1484,
+          "end": 16.2178,
+          "pitch": 52,
+          "strength": 0.448,
+          "velocity": 66,
+          "string": 5,
+          "fret": 7
+        },
+        {
+          "start": 15.1484,
+          "end": 16.17136,
+          "pitch": 61,
+          "strength": 0.425,
+          "velocity": 64,
+          "string": 3,
+          "fret": 6
+        }
+      ]
+    },
+    {
+      "time": 15.60119,
+      "notes": [
+        {
+          "start": 15.60119,
+          "end": 15.78695,
+          "pitch": 54,
+          "strength": 0.446,
+          "velocity": 66,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 16.2178,
+      "notes": [
+        {
+          "start": 16.2178,
+          "end": 16.32229,
+          "pitch": 40,
+          "strength": 0.408,
+          "velocity": 63,
+          "string": 6,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 16.32229,
+      "notes": [
+        {
+          "start": 16.32229,
+          "end": 16.57771,
+          "pitch": 41,
+          "strength": 0.468,
+          "velocity": 67,
+          "string": 6,
+          "fret": 1
+        }
+      ]
+    },
+    {
+      "time": 16.50805,
+      "notes": [
+        {
+          "start": 16.50805,
+          "end": 16.61254,
+          "pitch": 54,
+          "strength": 0.405,
+          "velocity": 62,
+          "string": 4,
+          "fret": 4
+        },
+        {
+          "start": 16.50805,
+          "end": 16.62415,
+          "pitch": 61,
+          "strength": 0.478,
+          "velocity": 68,
+          "string": 2,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 16.62415,
+      "notes": [
+        {
+          "start": 16.62415,
+          "end": 16.75186,
+          "pitch": 43,
+          "strength": 0.414,
+          "velocity": 63,
+          "string": 6,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 16.82152,
+      "notes": [
+        {
+          "start": 16.82152,
+          "end": 16.9144,
+          "pitch": 40,
+          "strength": 0.383,
+          "velocity": 61,
+          "string": 6,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 16.99567,
+      "notes": [
+        {
+          "start": 16.99567,
+          "end": 17.63422,
+          "pitch": 45,
+          "strength": 0.517,
+          "velocity": 71,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 17.42524,
+      "notes": [
+        {
+          "start": 17.42524,
+          "end": 17.52973,
+          "pitch": 54,
+          "strength": 0.452,
+          "velocity": 66,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 17.63422,
+      "notes": [
+        {
+          "start": 17.63422,
+          "end": 17.85481,
+          "pitch": 45,
+          "strength": 0.538,
+          "velocity": 73,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 17.85481,
+      "notes": [
+        {
+          "start": 17.85481,
+          "end": 18.0999,
+          "pitch": 45,
+          "strength": 0.594,
+          "velocity": 78,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 18.0999,
+      "notes": [
+        {
+          "start": 18.0999,
+          "end": 18.51786,
+          "pitch": 45,
+          "strength": 0.503,
+          "velocity": 70,
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "start": 18.0999,
+          "end": 18.55269,
+          "pitch": 61,
+          "strength": 0.542,
+          "velocity": 73,
+          "string": 3,
+          "fret": 6
+        },
+        {
+          "start": 18.0999,
+          "end": 18.55269,
+          "pitch": 64,
+          "strength": 0.587,
+          "velocity": 77,
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "start": 18.0999,
+          "end": 18.55269,
+          "pitch": 69,
+          "strength": 0.571,
+          "velocity": 76,
+          "string": 1,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 18.29727,
+      "notes": [
+        {
+          "start": 18.29727,
+          "end": 18.65718,
+          "pitch": 49,
+          "strength": 0.446,
+          "velocity": 66,
+          "string": 6,
+          "fret": 9
+        },
+        {
+          "start": 18.30888,
+          "end": 18.78489,
+          "pitch": 57,
+          "strength": 0.446,
+          "velocity": 66,
+          "string": 4,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "time": 18.55269,
+      "notes": [
+        {
+          "start": 18.55269,
+          "end": 19.19124,
+          "pitch": 66,
+          "strength": 0.588,
+          "velocity": 77,
+          "string": 2,
+          "fret": 7
+        },
+        {
+          "start": 18.55269,
+          "end": 18.78489,
+          "pitch": 74,
+          "strength": 0.458,
+          "velocity": 67,
+          "string": 1,
+          "fret": 10
+        }
+      ]
+    },
+    {
+      "time": 18.78489,
+      "notes": [
+        {
+          "start": 18.78489,
+          "end": 19.31895,
+          "pitch": 50,
+          "strength": 0.576,
+          "velocity": 76,
+          "string": 5,
+          "fret": 5
+        },
+        {
+          "start": 18.78489,
+          "end": 19.27251,
+          "pitch": 57,
+          "strength": 0.436,
+          "velocity": 65,
+          "string": 4,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "time": 19.23768,
+      "notes": [
+        {
+          "start": 19.23768,
+          "end": 19.34217,
+          "pitch": 59,
+          "strength": 0.498,
+          "velocity": 70,
+          "string": 2,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 19.377,
+      "notes": [
+        {
+          "start": 19.377,
+          "end": 19.4931,
+          "pitch": 45,
+          "strength": 0.349,
+          "velocity": 58,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 19.57437,
+      "notes": [
+        {
+          "start": 19.57437,
+          "end": 19.67886,
+          "pitch": 42,
+          "strength": 0.441,
+          "velocity": 65,
+          "string": 6,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 19.69047,
+      "notes": [
+        {
+          "start": 19.69047,
+          "end": 19.82979,
+          "pitch": 42,
+          "strength": 0.568,
+          "velocity": 75,
+          "string": 6,
+          "fret": 2
+        },
+        {
+          "start": 19.69047,
+          "end": 19.79496,
+          "pitch": 50,
+          "strength": 0.413,
+          "velocity": 63,
+          "string": 5,
+          "fret": 5
+        },
+        {
+          "start": 19.69047,
+          "end": 19.81818,
+          "pitch": 53,
+          "strength": 0.418,
+          "velocity": 63,
+          "string": 4,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 19.82979,
+      "notes": [
+        {
+          "start": 19.82979,
+          "end": 19.91234,
+          "pitch": 43,
+          "strength": 0.398,
+          "velocity": 62,
+          "string": 6,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 19.93556,
+      "notes": [
+        {
+          "start": 19.93556,
+          "end": 20.02844,
+          "pitch": 41,
+          "strength": 0.335,
+          "velocity": 57,
+          "string": 6,
+          "fret": 1
+        }
+      ]
+    },
+    {
+      "time": 20.36513,
+      "notes": [
+        {
+          "start": 20.36513,
+          "end": 20.50445,
+          "pitch": 41,
+          "strength": 0.477,
+          "velocity": 68,
+          "string": 6,
+          "fret": 1
+        }
+      ]
+    },
+    {
+      "time": 20.63216,
+      "notes": [
+        {
+          "start": 20.63216,
+          "end": 21.18944,
+          "pitch": 50,
+          "strength": 0.451,
+          "velocity": 66,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 20.78309,
+      "notes": [
+        {
+          "start": 20.78309,
+          "end": 20.89919,
+          "pitch": 42,
+          "strength": 0.429,
+          "velocity": 64,
+          "string": 6,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 21.03851,
+      "notes": [
+        {
+          "start": 21.03851,
+          "end": 21.21266,
+          "pitch": 59,
+          "strength": 0.504,
+          "velocity": 70,
+          "string": 2,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 21.18944,
+      "notes": [
+        {
+          "start": 21.18944,
+          "end": 21.27071,
+          "pitch": 50,
+          "strength": 0.512,
+          "velocity": 71,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 21.27071,
+      "notes": [
+        {
+          "start": 21.27071,
+          "end": 21.7235,
+          "pitch": 50,
+          "strength": 0.668,
+          "velocity": 83,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 21.50291,
+      "notes": [
+        {
+          "start": 21.50291,
+          "end": 21.73511,
+          "pitch": 57,
+          "strength": 0.539,
+          "velocity": 73,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "start": 21.51452,
+          "end": 21.73511,
+          "pitch": 62,
+          "strength": 0.561,
+          "velocity": 75,
+          "string": 2,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 21.7235,
+      "notes": [
+        {
+          "start": 21.7235,
+          "end": 22.13113,
+          "pitch": 50,
+          "strength": 0.455,
+          "velocity": 66,
+          "string": 5,
+          "fret": 5
+        },
+        {
+          "start": 21.73511,
+          "end": 21.94537,
+          "pitch": 62,
+          "strength": 0.465,
+          "velocity": 67,
+          "string": 3,
+          "fret": 7
+        },
+        {
+          "start": 21.73511,
+          "end": 22.18918,
+          "pitch": 66,
+          "strength": 0.632,
+          "velocity": 81,
+          "string": 2,
+          "fret": 7
+        },
+        {
+          "start": 21.73511,
+          "end": 22.52587,
+          "pitch": 69,
+          "strength": 0.409,
+          "velocity": 63,
+          "string": 1,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 21.94537,
+      "notes": [
+        {
+          "start": 21.94537,
+          "end": 22.18918,
+          "pitch": 60,
+          "strength": 0.642,
+          "velocity": 81,
+          "string": 3,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 22.17757,
+      "notes": [
+        {
+          "start": 22.17757,
+          "end": 22.40977,
+          "pitch": 45,
+          "strength": 0.651,
+          "velocity": 82,
+          "string": 6,
+          "fret": 5
+        },
+        {
+          "start": 22.18918,
+          "end": 22.64197,
+          "pitch": 61,
+          "strength": 0.551,
+          "velocity": 74,
+          "string": 3,
+          "fret": 6
+        }
+      ]
+    },
+    {
+      "time": 22.40977,
+      "notes": [
+        {
+          "start": 22.40977,
+          "end": 22.76968,
+          "pitch": 45,
+          "strength": 0.718,
+          "velocity": 87,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 22.76968,
+      "notes": [
+        {
+          "start": 22.76968,
+          "end": 23.09476,
+          "pitch": 45,
+          "strength": 0.482,
+          "velocity": 69,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 22.85095,
+      "notes": [
+        {
+          "start": 22.85095,
+          "end": 23.08315,
+          "pitch": 54,
+          "strength": 0.474,
+          "velocity": 68,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 23.09476,
+      "notes": [
+        {
+          "start": 23.09476,
+          "end": 23.33857,
+          "pitch": 45,
+          "strength": 0.675,
+          "velocity": 84,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 23.33857,
+      "notes": [
+        {
+          "start": 23.33857,
+          "end": 23.58238,
+          "pitch": 42,
+          "strength": 0.416,
+          "velocity": 63,
+          "string": 6,
+          "fret": 2
+        },
+        {
+          "start": 23.33857,
+          "end": 23.55916,
+          "pitch": 45,
+          "strength": 0.53,
+          "velocity": 72,
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "start": 23.33857,
+          "end": 23.50111,
+          "pitch": 57,
+          "strength": 0.369,
+          "velocity": 60,
+          "string": 3,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 23.58238,
+      "notes": [
+        {
+          "start": 23.58238,
+          "end": 23.67526,
+          "pitch": 42,
+          "strength": 0.556,
+          "velocity": 74,
+          "string": 6,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 23.67526,
+      "notes": [
+        {
+          "start": 23.67526,
+          "end": 23.75653,
+          "pitch": 44,
+          "strength": 0.585,
+          "velocity": 77,
+          "string": 6,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 23.9784,
+      "notes": [
+        {
+          "start": 23.9784,
+          "end": 24.11772,
+          "pitch": 57,
+          "strength": 0.476,
+          "velocity": 68,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "start": 23.99001,
+          "end": 24.24543,
+          "pitch": 45,
+          "strength": 0.598,
+          "velocity": 78,
+          "string": 6,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 24.24543,
+      "notes": [
+        {
+          "start": 24.24543,
+          "end": 24.68661,
+          "pitch": 45,
+          "strength": 0.6,
+          "velocity": 78,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 24.5589,
+      "notes": [
+        {
+          "start": 24.5589,
+          "end": 24.65178,
+          "pitch": 40,
+          "strength": 0.38,
+          "velocity": 60,
+          "string": 6,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 24.68661,
+      "notes": [
+        {
+          "start": 24.68661,
+          "end": 24.89559,
+          "pitch": 45,
+          "strength": 0.633,
+          "velocity": 81,
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "start": 24.68661,
+          "end": 24.91881,
+          "pitch": 54,
+          "strength": 0.618,
+          "velocity": 79,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 24.89559,
+      "notes": [
+        {
+          "start": 24.89559,
+          "end": 25.83728,
+          "pitch": 45,
+          "strength": 0.716,
+          "velocity": 87,
+          "string": 6,
+          "fret": 5
+        },
+        {
+          "start": 24.93042,
+          "end": 25.1394,
+          "pitch": 52,
+          "strength": 0.428,
+          "velocity": 64,
+          "string": 5,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "time": 25.1394,
+      "notes": [
+        {
+          "start": 25.1394,
+          "end": 25.3716,
+          "pitch": 57,
+          "strength": 0.537,
+          "velocity": 73,
+          "string": 4,
+          "fret": 7
+        },
+        {
+          "start": 25.15101,
+          "end": 25.31355,
+          "pitch": 52,
+          "strength": 0.488,
+          "velocity": 69,
+          "string": 5,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "time": 25.35999,
+      "notes": [
+        {
+          "start": 25.35999,
+          "end": 25.93016,
+          "pitch": 61,
+          "strength": 0.606,
+          "velocity": 78,
+          "string": 3,
+          "fret": 6
+        },
+        {
+          "start": 25.35999,
+          "end": 25.90694,
+          "pitch": 64,
+          "strength": 0.523,
+          "velocity": 72,
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "start": 25.35999,
+          "end": 25.91855,
+          "pitch": 69,
+          "strength": 0.642,
+          "velocity": 81,
+          "string": 1,
+          "fret": 5
+        },
+        {
+          "start": 25.3716,
+          "end": 25.59219,
+          "pitch": 57,
+          "strength": 0.377,
+          "velocity": 60,
+          "string": 4,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "time": 25.59219,
+      "notes": [
+        {
+          "start": 25.59219,
+          "end": 25.89533,
+          "pitch": 54,
+          "strength": 0.594,
+          "velocity": 78,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 25.82439,
+      "notes": [
+        {
+          "start": 25.82439,
+          "end": 25.9766,
+          "pitch": 47,
+          "strength": 0.493,
+          "velocity": 69,
+          "string": 5,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 26.04626,
+      "notes": [
+        {
+          "start": 26.04626,
+          "end": 26.26685,
+          "pitch": 56,
+          "strength": 0.381,
+          "velocity": 60,
+          "string": 3,
+          "fret": 1
+        },
+        {
+          "start": 26.05787,
+          "end": 26.22041,
+          "pitch": 47,
+          "strength": 0.37,
+          "velocity": 60,
+          "string": 5,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 26.15075,
+      "notes": [
+        {
+          "start": 26.15075,
+          "end": 26.30168,
+          "pitch": 44,
+          "strength": 0.415,
+          "velocity": 63,
+          "string": 6,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 28.52047,
+      "notes": [
+        {
+          "start": 28.52047,
+          "end": 28.61335,
+          "pitch": 61,
+          "strength": 0.386,
+          "velocity": 61,
+          "string": 3,
+          "fret": 6
+        }
+      ]
+    },
+    {
+      "time": 28.68301,
+      "notes": [
+        {
+          "start": 28.68301,
+          "end": 28.76428,
+          "pitch": 69,
+          "strength": 0.421,
+          "velocity": 64,
+          "string": 1,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 29.86851,
+      "notes": [
+        {
+          "start": 29.86851,
+          "end": 30.07749,
+          "pitch": 40,
+          "strength": 0.718,
+          "velocity": 87,
+          "string": 6,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 30.07749,
+      "notes": [
+        {
+          "start": 30.07749,
+          "end": 30.33291,
+          "pitch": 42,
+          "strength": 0.596,
+          "velocity": 78,
+          "string": 6,
+          "fret": 2
+        },
+        {
+          "start": 30.0891,
+          "end": 30.42579,
+          "pitch": 49,
+          "strength": 0.382,
+          "velocity": 61,
+          "string": 5,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 30.33291,
+      "notes": [
+        {
+          "start": 30.33291,
+          "end": 30.5535,
+          "pitch": 42,
+          "strength": 0.559,
+          "velocity": 75,
+          "string": 6,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 30.39096,
+      "notes": [
+        {
+          "start": 30.39096,
+          "end": 30.53028,
+          "pitch": 54,
+          "strength": 0.489,
+          "velocity": 69,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 30.54189,
+      "notes": [
+        {
+          "start": 30.54189,
+          "end": 30.93663,
+          "pitch": 55,
+          "strength": 0.33,
+          "velocity": 56,
+          "string": 3,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 30.63477,
+      "notes": [
+        {
+          "start": 30.63477,
+          "end": 30.93663,
+          "pitch": 43,
+          "strength": 0.57,
+          "velocity": 76,
+          "string": 6,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 30.83214,
+      "notes": [
+        {
+          "start": 30.83214,
+          "end": 30.98307,
+          "pitch": 50,
+          "strength": 0.517,
+          "velocity": 71,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 31.35459,
+      "notes": [
+        {
+          "start": 31.35459,
+          "end": 31.87832,
+          "pitch": 60,
+          "strength": 0.528,
+          "velocity": 72,
+          "string": 2,
+          "fret": 1
+        }
+      ]
+    },
+    {
+      "time": 31.49391,
+      "notes": [
+        {
+          "start": 31.49391,
+          "end": 32.6678,
+          "pitch": 50,
+          "strength": 0.5,
+          "velocity": 70,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 31.87832,
+      "notes": [
+        {
+          "start": 31.87832,
+          "end": 32.14535,
+          "pitch": 42,
+          "strength": 0.385,
+          "velocity": 61,
+          "string": 6,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 32.13374,
+      "notes": [
+        {
+          "start": 32.13374,
+          "end": 32.41238,
+          "pitch": 57,
+          "strength": 0.347,
+          "velocity": 58,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "start": 32.14535,
+          "end": 32.37755,
+          "pitch": 42,
+          "strength": 0.693,
+          "velocity": 85,
+          "string": 6,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 32.58653,
+      "notes": [
+        {
+          "start": 32.58653,
+          "end": 32.84195,
+          "pitch": 57,
+          "strength": 0.689,
+          "velocity": 85,
+          "string": 3,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 32.84195,
+      "notes": [
+        {
+          "start": 32.84195,
+          "end": 33.06254,
+          "pitch": 57,
+          "strength": 0.463,
+          "velocity": 67,
+          "string": 3,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 32.94644,
+      "notes": [
+        {
+          "start": 32.94644,
+          "end": 33.02771,
+          "pitch": 50,
+          "strength": 0.41,
+          "velocity": 63,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 33.06254,
+      "notes": [
+        {
+          "start": 33.06254,
+          "end": 33.38762,
+          "pitch": 45,
+          "strength": 0.62,
+          "velocity": 80,
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "start": 33.06254,
+          "end": 33.66626,
+          "pitch": 57,
+          "strength": 0.578,
+          "velocity": 76,
+          "string": 3,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 33.29474,
+      "notes": [
+        {
+          "start": 33.29474,
+          "end": 33.49211,
+          "pitch": 50,
+          "strength": 0.521,
+          "velocity": 72,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 33.49211,
+      "notes": [
+        {
+          "start": 33.49211,
+          "end": 34.16677,
+          "pitch": 50,
+          "strength": 0.521,
+          "velocity": 72,
+          "string": 5,
+          "fret": 5
+        },
+        {
+          "start": 33.51533,
+          "end": 33.61982,
+          "pitch": 54,
+          "strength": 0.418,
+          "velocity": 63,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 33.94618,
+      "notes": [
+        {
+          "start": 33.94618,
+          "end": 34.18999,
+          "pitch": 62,
+          "strength": 0.411,
+          "velocity": 63,
+          "string": 4,
+          "fret": 12
+        },
+        {
+          "start": 33.94618,
+          "end": 34.41058,
+          "pitch": 66,
+          "strength": 0.63,
+          "velocity": 80,
+          "string": 3,
+          "fret": 11
+        },
+        {
+          "start": 33.94618,
+          "end": 34.67761,
+          "pitch": 69,
+          "strength": 0.531,
+          "velocity": 72,
+          "string": 2,
+          "fret": 10
+        },
+        {
+          "start": 33.94618,
+          "end": 34.46863,
+          "pitch": 74,
+          "strength": 0.416,
+          "velocity": 63,
+          "string": 1,
+          "fret": 10
+        }
+      ]
+    },
+    {
+      "time": 34.16677,
+      "notes": [
+        {
+          "start": 34.16677,
+          "end": 34.80532,
+          "pitch": 50,
+          "strength": 0.687,
+          "velocity": 85,
+          "string": 6,
+          "fret": 10
+        }
+      ]
+    },
+    {
+      "time": 34.39897,
+      "notes": [
+        {
+          "start": 34.39897,
+          "end": 34.75888,
+          "pitch": 62,
+          "strength": 0.482,
+          "velocity": 69,
+          "string": 4,
+          "fret": 12
+        },
+        {
+          "start": 34.41058,
+          "end": 34.73566,
+          "pitch": 66,
+          "strength": 0.658,
+          "velocity": 83,
+          "string": 3,
+          "fret": 11
+        }
+      ]
+    },
+    {
+      "time": 35.09557,
+      "notes": [
+        {
+          "start": 35.09557,
+          "end": 35.32777,
+          "pitch": 45,
+          "strength": 0.587,
+          "velocity": 77,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 35.32777,
+      "notes": [
+        {
+          "start": 35.32777,
+          "end": 35.54836,
+          "pitch": 45,
+          "strength": 0.654,
+          "velocity": 82,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 35.54836,
+      "notes": [
+        {
+          "start": 35.54836,
+          "end": 35.66446,
+          "pitch": 54,
+          "strength": 0.385,
+          "velocity": 61,
+          "string": 5,
+          "fret": 9
+        }
+      ]
+    },
+    {
+      "time": 35.60641,
+      "notes": [
+        {
+          "start": 35.60641,
+          "end": 35.95599,
+          "pitch": 57,
+          "strength": 0.51,
+          "velocity": 71,
+          "string": 4,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "time": 35.75862,
+      "notes": [
+        {
+          "start": 35.75862,
+          "end": 35.8515,
+          "pitch": 64,
+          "strength": 0.418,
+          "velocity": 63,
+          "string": 3,
+          "fret": 9
+        },
+        {
+          "start": 35.75862,
+          "end": 35.86311,
+          "pitch": 73,
+          "strength": 0.403,
+          "velocity": 62,
+          "string": 1,
+          "fret": 9
+        }
+      ]
+    },
+    {
+      "time": 35.99082,
+      "notes": [
+        {
+          "start": 35.99082,
+          "end": 36.23463,
+          "pitch": 40,
+          "strength": 0.378,
+          "velocity": 60,
+          "string": 6,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 36.03726,
+      "notes": [
+        {
+          "start": 36.03726,
+          "end": 36.33912,
+          "pitch": 45,
+          "strength": 0.636,
+          "velocity": 81,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 36.23463,
+      "notes": [
+        {
+          "start": 36.23463,
+          "end": 36.40878,
+          "pitch": 40,
+          "strength": 0.604,
+          "velocity": 78,
+          "string": 6,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 36.44361,
+      "notes": [
+        {
+          "start": 36.44361,
+          "end": 36.5481,
+          "pitch": 54,
+          "strength": 0.396,
+          "velocity": 62,
+          "string": 5,
+          "fret": 9
+        }
+      ]
+    },
+    {
+      "time": 36.5481,
+      "notes": [
+        {
+          "start": 36.5481,
+          "end": 36.94284,
+          "pitch": 45,
+          "strength": 0.514,
+          "velocity": 71,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 36.67581,
+      "notes": [
+        {
+          "start": 36.67581,
+          "end": 36.88479,
+          "pitch": 40,
+          "strength": 0.729,
+          "velocity": 88,
+          "string": 6,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 36.72225,
+      "notes": [
+        {
+          "start": 36.72225,
+          "end": 36.82674,
+          "pitch": 61,
+          "strength": 0.375,
+          "velocity": 60,
+          "string": 3,
+          "fret": 6
+        }
+      ]
+    },
+    {
+      "time": 36.94284,
+      "notes": [
+        {
+          "start": 36.94284,
+          "end": 37.11699,
+          "pitch": 45,
+          "strength": 0.565,
+          "velocity": 75,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 37.11699,
+      "notes": [
+        {
+          "start": 37.11699,
+          "end": 37.30275,
+          "pitch": 52,
+          "strength": 0.459,
+          "velocity": 67,
+          "string": 5,
+          "fret": 7
+        },
+        {
+          "start": 37.1286,
+          "end": 37.58139,
+          "pitch": 45,
+          "strength": 0.748,
+          "velocity": 90,
+          "string": 6,
+          "fret": 5
+        },
+        {
+          "start": 37.1286,
+          "end": 37.30275,
+          "pitch": 61,
+          "strength": 0.4,
+          "velocity": 62,
+          "string": 3,
+          "fret": 6
+        }
+      ]
+    },
+    {
+      "time": 37.34919,
+      "notes": [
+        {
+          "start": 37.34919,
+          "end": 37.46529,
+          "pitch": 54,
+          "strength": 0.409,
+          "velocity": 63,
+          "string": 4,
+          "fret": 4
+        },
+        {
+          "start": 37.3608,
+          "end": 37.50012,
+          "pitch": 50,
+          "strength": 0.418,
+          "velocity": 63,
+          "string": 5,
+          "fret": 5
+        },
+        {
+          "start": 37.3608,
+          "end": 37.58139,
+          "pitch": 62,
+          "strength": 0.607,
+          "velocity": 79,
+          "string": 3,
+          "fret": 7
+        },
+        {
+          "start": 37.3608,
+          "end": 37.58139,
+          "pitch": 66,
+          "strength": 0.594,
+          "velocity": 78,
+          "string": 2,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "time": 37.58139,
+      "notes": [
+        {
+          "start": 37.58139,
+          "end": 37.81487,
+          "pitch": 45,
+          "strength": 0.732,
+          "velocity": 89,
+          "string": 6,
+          "fret": 5
+        },
+        {
+          "start": 37.58139,
+          "end": 37.80326,
+          "pitch": 60,
+          "strength": 0.442,
+          "velocity": 65,
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "start": 37.58139,
+          "end": 38.02385,
+          "pitch": 64,
+          "strength": 0.649,
+          "velocity": 82,
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "start": 37.58139,
+          "end": 37.78004,
+          "pitch": 72,
+          "strength": 0.469,
+          "velocity": 67,
+          "string": 1,
+          "fret": 8
+        }
+      ]
+    },
+    {
+      "time": 37.80326,
+      "notes": [
+        {
+          "start": 37.80326,
+          "end": 37.98902,
+          "pitch": 61,
+          "strength": 0.46,
+          "velocity": 67,
+          "string": 3,
+          "fret": 6
+        },
+        {
+          "start": 37.80326,
+          "end": 37.98902,
+          "pitch": 73,
+          "strength": 0.496,
+          "velocity": 70,
+          "string": 1,
+          "fret": 9
+        },
+        {
+          "start": 37.81487,
+          "end": 38.07029,
+          "pitch": 45,
+          "strength": 0.728,
+          "velocity": 88,
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "start": 37.81487,
+          "end": 37.93097,
+          "pitch": 57,
+          "strength": 0.377,
+          "velocity": 60,
+          "string": 4,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "time": 38.07029,
+      "notes": [
+        {
+          "start": 38.07029,
+          "end": 38.34893,
+          "pitch": 45,
+          "strength": 0.504,
+          "velocity": 70,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 38.47664,
+      "notes": [
+        {
+          "start": 38.47664,
+          "end": 38.65079,
+          "pitch": 49,
+          "strength": 0.455,
+          "velocity": 66,
+          "string": 5,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 38.70884,
+      "notes": [
+        {
+          "start": 38.70884,
+          "end": 39.38222,
+          "pitch": 50,
+          "strength": 0.575,
+          "velocity": 76,
+          "string": 5,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 39.15002,
+      "notes": [
+        {
+          "start": 39.15002,
+          "end": 39.27773,
+          "pitch": 54,
+          "strength": 0.342,
+          "velocity": 57,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 39.37061,
+      "notes": [
+        {
+          "start": 39.37061,
+          "end": 39.55637,
+          "pitch": 42,
+          "strength": 0.552,
+          "velocity": 74,
+          "string": 6,
+          "fret": 2
+        },
+        {
+          "start": 39.38222,
+          "end": 39.85951,
+          "pitch": 50,
+          "strength": 0.581,
+          "velocity": 76,
+          "string": 5,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 39.85951,
+      "notes": [
+        {
+          "start": 39.85951,
+          "end": 40.01044,
+          "pitch": 50,
+          "strength": 0.466,
+          "velocity": 67,
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "start": 39.85951,
+          "end": 39.98722,
+          "pitch": 62,
+          "strength": 0.615,
+          "velocity": 79,
+          "string": 2,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 40.01044,
+      "notes": [
+        {
+          "start": 40.01044,
+          "end": 40.11493,
+          "pitch": 64,
+          "strength": 0.382,
+          "velocity": 61,
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 40.06849,
+      "notes": [
+        {
+          "start": 40.06849,
+          "end": 40.1962,
+          "pitch": 54,
+          "strength": 0.459,
+          "velocity": 67,
+          "string": 4,
+          "fret": 4
+        },
+        {
+          "start": 40.10332,
+          "end": 40.25425,
+          "pitch": 47,
+          "strength": 0.446,
+          "velocity": 66,
+          "string": 5,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 40.20781,
+      "notes": [
+        {
+          "start": 40.20781,
+          "end": 40.45162,
+          "pitch": 45,
+          "strength": 0.43,
+          "velocity": 64,
+          "string": 6,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 40.3123,
+      "notes": [
+        {
+          "start": 40.3123,
+          "end": 40.55611,
+          "pitch": 50,
+          "strength": 0.396,
+          "velocity": 62,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 40.55611,
+      "notes": [
+        {
+          "start": 40.55611,
+          "end": 40.74187,
+          "pitch": 50,
+          "strength": 0.689,
+          "velocity": 85,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 40.74187,
+      "notes": [
+        {
+          "start": 40.74187,
+          "end": 41.20627,
+          "pitch": 50,
+          "strength": 0.678,
+          "velocity": 84,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 41.20627,
+      "notes": [
+        {
+          "start": 41.20627,
+          "end": 41.65906,
+          "pitch": 50,
+          "strength": 0.455,
+          "velocity": 66,
+          "string": 5,
+          "fret": 5
+        },
+        {
+          "start": 41.20627,
+          "end": 41.65906,
+          "pitch": 62,
+          "strength": 0.459,
+          "velocity": 67,
+          "string": 3,
+          "fret": 7
+        },
+        {
+          "start": 41.20627,
+          "end": 41.65906,
+          "pitch": 66,
+          "strength": 0.479,
+          "velocity": 68,
+          "string": 2,
+          "fret": 7
+        },
+        {
+          "start": 41.21788,
+          "end": 41.97381,
+          "pitch": 69,
+          "strength": 0.507,
+          "velocity": 71,
+          "string": 1,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 41.65906,
+      "notes": [
+        {
+          "start": 41.65906,
+          "end": 42.04347,
+          "pitch": 50,
+          "strength": 0.564,
+          "velocity": 75,
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "start": 41.65906,
+          "end": 42.00864,
+          "pitch": 62,
+          "strength": 0.447,
+          "velocity": 66,
+          "string": 3,
+          "fret": 7
+        },
+        {
+          "start": 41.65906,
+          "end": 42.02025,
+          "pitch": 66,
+          "strength": 0.625,
+          "velocity": 80,
+          "string": 2,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "time": 42.11313,
+      "notes": [
+        {
+          "start": 42.11313,
+          "end": 42.22923,
+          "pitch": 57,
+          "strength": 0.385,
+          "velocity": 61,
+          "string": 4,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "time": 42.22923,
+      "notes": [
+        {
+          "start": 42.22923,
+          "end": 42.39177,
+          "pitch": 45,
+          "strength": 0.509,
+          "velocity": 71,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 42.39177,
+      "notes": [
+        {
+          "start": 42.39177,
+          "end": 43.28574,
+          "pitch": 45,
+          "strength": 0.658,
+          "velocity": 83,
+          "string": 6,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 42.78651,
+      "notes": [
+        {
+          "start": 42.78651,
+          "end": 42.96066,
+          "pitch": 54,
+          "strength": 0.381,
+          "velocity": 60,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 42.92583,
+      "notes": [
+        {
+          "start": 42.92583,
+          "end": 43.29735,
+          "pitch": 57,
+          "strength": 0.381,
+          "velocity": 61,
+          "string": 3,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 43.03032,
+      "notes": [
+        {
+          "start": 43.03032,
+          "end": 43.20447,
+          "pitch": 49,
+          "strength": 0.435,
+          "velocity": 65,
+          "string": 5,
+          "fret": 4
+        },
+        {
+          "start": 43.03032,
+          "end": 43.13481,
+          "pitch": 64,
+          "strength": 0.41,
+          "velocity": 63,
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 43.28574,
+      "notes": [
+        {
+          "start": 43.28574,
+          "end": 43.54116,
+          "pitch": 45,
+          "strength": 0.56,
+          "velocity": 75,
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "start": 43.29735,
+          "end": 43.61082,
+          "pitch": 57,
+          "strength": 0.553,
+          "velocity": 74,
+          "string": 3,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 43.48311,
+      "notes": [
+        {
+          "start": 43.48311,
+          "end": 43.63404,
+          "pitch": 52,
+          "strength": 0.445,
+          "velocity": 66,
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "start": 43.49472,
+          "end": 43.63404,
+          "pitch": 40,
+          "strength": 0.418,
+          "velocity": 63,
+          "string": 6,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 43.69209,
+      "notes": [
+        {
+          "start": 43.69209,
+          "end": 43.89074,
+          "pitch": 42,
+          "strength": 0.417,
+          "velocity": 63,
+          "string": 6,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 43.80947,
+      "notes": [
+        {
+          "start": 43.80947,
+          "end": 44.14616,
+          "pitch": 45,
+          "strength": 0.486,
+          "velocity": 69,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 43.93718,
+      "notes": [
+        {
+          "start": 43.93718,
+          "end": 44.08811,
+          "pitch": 40,
+          "strength": 0.53,
+          "velocity": 72,
+          "string": 6,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 44.14616,
+      "notes": [
+        {
+          "start": 44.14616,
+          "end": 44.57573,
+          "pitch": 45,
+          "strength": 0.63,
+          "velocity": 80,
+          "string": 6,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 44.20421,
+      "notes": [
+        {
+          "start": 44.20421,
+          "end": 44.59895,
+          "pitch": 69,
+          "strength": 0.415,
+          "velocity": 63,
+          "string": 1,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 44.37836,
+      "notes": [
+        {
+          "start": 44.37836,
+          "end": 44.5409,
+          "pitch": 52,
+          "strength": 0.466,
+          "velocity": 67,
+          "string": 5,
+          "fret": 7
+        },
+        {
+          "start": 44.37836,
+          "end": 44.59895,
+          "pitch": 57,
+          "strength": 0.432,
+          "velocity": 65,
+          "string": 4,
+          "fret": 7
+        },
+        {
+          "start": 44.37836,
+          "end": 44.5409,
+          "pitch": 64,
+          "strength": 0.422,
+          "velocity": 64,
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "start": 44.38997,
+          "end": 44.56412,
+          "pitch": 61,
+          "strength": 0.436,
+          "velocity": 65,
+          "string": 3,
+          "fret": 6
+        }
+      ]
+    },
+    {
+      "time": 44.59895,
+      "notes": [
+        {
+          "start": 44.59895,
+          "end": 44.83115,
+          "pitch": 69,
+          "strength": 0.398,
+          "velocity": 62,
+          "string": 1,
+          "fret": 5
+        },
+        {
+          "start": 44.61056,
+          "end": 44.76149,
+          "pitch": 54,
+          "strength": 0.44,
+          "velocity": 65,
+          "string": 4,
+          "fret": 4
+        },
+        {
+          "start": 44.61056,
+          "end": 44.83115,
+          "pitch": 62,
+          "strength": 0.59,
+          "velocity": 77,
+          "string": 3,
+          "fret": 7
+        },
+        {
+          "start": 44.62217,
+          "end": 44.83115,
+          "pitch": 66,
+          "strength": 0.536,
+          "velocity": 73,
+          "string": 2,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "time": 44.81954,
+      "notes": [
+        {
+          "start": 44.81954,
+          "end": 45.4697,
+          "pitch": 45,
+          "strength": 0.601,
+          "velocity": 78,
+          "string": 6,
+          "fret": 5
+        },
+        {
+          "start": 44.83115,
+          "end": 45.1214,
+          "pitch": 52,
+          "strength": 0.304,
+          "velocity": 54,
+          "string": 5,
+          "fret": 7
+        },
+        {
+          "start": 44.83115,
+          "end": 45.05174,
+          "pitch": 60,
+          "strength": 0.471,
+          "velocity": 68,
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "start": 44.83115,
+          "end": 45.43487,
+          "pitch": 64,
+          "strength": 0.582,
+          "velocity": 77,
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "start": 44.83115,
+          "end": 45.02852,
+          "pitch": 72,
+          "strength": 0.374,
+          "velocity": 60,
+          "string": 1,
+          "fret": 8
+        }
+      ]
+    },
+    {
+      "time": 45.05174,
+      "notes": [
+        {
+          "start": 45.05174,
+          "end": 45.27233,
+          "pitch": 73,
+          "strength": 0.449,
+          "velocity": 66,
+          "string": 1,
+          "fret": 9
+        },
+        {
+          "start": 45.06335,
+          "end": 45.27233,
+          "pitch": 61,
+          "strength": 0.534,
+          "velocity": 73,
+          "string": 3,
+          "fret": 6
+        }
+      ]
+    },
+    {
+      "time": 45.27233,
+      "notes": [
+        {
+          "start": 45.27233,
+          "end": 45.48131,
+          "pitch": 57,
+          "strength": 0.402,
+          "velocity": 62,
+          "string": 4,
+          "fret": 7
+        },
+        {
+          "start": 45.27233,
+          "end": 45.67868,
+          "pitch": 61,
+          "strength": 0.489,
+          "velocity": 69,
+          "string": 3,
+          "fret": 6
+        }
+      ]
+    },
+    {
+      "time": 45.3536,
+      "notes": [
+        {
+          "start": 45.3536,
+          "end": 45.48131,
+          "pitch": 49,
+          "strength": 0.519,
+          "velocity": 72,
+          "string": 5,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 45.51614,
+      "notes": [
+        {
+          "start": 45.51614,
+          "end": 45.71479,
+          "pitch": 42,
+          "strength": 0.494,
+          "velocity": 70,
+          "string": 6,
+          "fret": 2
+        },
+        {
+          "start": 45.51614,
+          "end": 45.64385,
+          "pitch": 54,
+          "strength": 0.395,
+          "velocity": 62,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 45.78445,
+      "notes": [
+        {
+          "start": 45.78445,
+          "end": 45.94699,
+          "pitch": 40,
+          "strength": 0.552,
+          "velocity": 74,
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "start": 45.78445,
+          "end": 45.86572,
+          "pitch": 49,
+          "strength": 0.551,
+          "velocity": 74,
+          "string": 5,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 45.86572,
+      "notes": [
+        {
+          "start": 45.86572,
+          "end": 46.00504,
+          "pitch": 48,
+          "strength": 0.536,
+          "velocity": 73,
+          "string": 5,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 45.94699,
+      "notes": [
+        {
+          "start": 45.94699,
+          "end": 46.20241,
+          "pitch": 40,
+          "strength": 0.691,
+          "velocity": 85,
+          "string": 6,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 46.0747,
+      "notes": [
+        {
+          "start": 46.0747,
+          "end": 46.16758,
+          "pitch": 46,
+          "strength": 0.5,
+          "velocity": 70,
+          "string": 5,
+          "fret": 1
+        }
+      ]
+    },
+    {
+      "time": 46.17919,
+      "notes": [
+        {
+          "start": 46.17919,
+          "end": 46.29529,
+          "pitch": 56,
+          "strength": 0.383,
+          "velocity": 61,
+          "string": 3,
+          "fret": 1
+        },
+        {
+          "start": 46.1908,
+          "end": 46.31851,
+          "pitch": 47,
+          "strength": 0.27,
+          "velocity": 52,
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "start": 46.20241,
+          "end": 46.36495,
+          "pitch": 40,
+          "strength": 0.553,
+          "velocity": 74,
+          "string": 6,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 46.41139,
+      "notes": [
+        {
+          "start": 46.41139,
+          "end": 46.49266,
+          "pitch": 44,
+          "strength": 0.395,
+          "velocity": 62,
+          "string": 6,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 46.49266,
+      "notes": [
+        {
+          "start": 46.49266,
+          "end": 46.82935,
+          "pitch": 44,
+          "strength": 0.613,
+          "velocity": 79,
+          "string": 6,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 46.64359,
+      "notes": [
+        {
+          "start": 46.64359,
+          "end": 47.09638,
+          "pitch": 52,
+          "strength": 0.344,
+          "velocity": 58,
+          "string": 5,
+          "fret": 7
+        },
+        {
+          "start": 46.64359,
+          "end": 47.40985,
+          "pitch": 64,
+          "strength": 0.623,
+          "velocity": 80,
+          "string": 3,
+          "fret": 9
+        },
+        {
+          "start": 46.64359,
+          "end": 47.09638,
+          "pitch": 71,
+          "strength": 0.473,
+          "velocity": 68,
+          "string": 1,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "time": 46.86418,
+      "notes": [
+        {
+          "start": 46.86418,
+          "end": 47.02672,
+          "pitch": 47,
+          "strength": 0.426,
+          "velocity": 64,
+          "string": 6,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "time": 47.09638,
+      "notes": [
+        {
+          "start": 47.09638,
+          "end": 47.28214,
+          "pitch": 47,
+          "strength": 0.427,
+          "velocity": 64,
+          "string": 6,
+          "fret": 7
+        },
+        {
+          "start": 47.09638,
+          "end": 47.45629,
+          "pitch": 52,
+          "strength": 0.387,
+          "velocity": 61,
+          "string": 5,
+          "fret": 7
+        },
+        {
+          "start": 47.09638,
+          "end": 47.32858,
+          "pitch": 76,
+          "strength": 0.517,
+          "velocity": 71,
+          "string": 1,
+          "fret": 12
+        }
+      ]
+    },
+    {
+      "time": 47.53756,
+      "notes": [
+        {
+          "start": 47.53756,
+          "end": 47.79426,
+          "pitch": 62,
+          "strength": 0.493,
+          "velocity": 69,
+          "string": 4,
+          "fret": 12
+        },
+        {
+          "start": 47.53756,
+          "end": 47.64205,
+          "pitch": 69,
+          "strength": 0.407,
+          "velocity": 63,
+          "string": 2,
+          "fret": 10
+        },
+        {
+          "start": 47.53756,
+          "end": 47.64205,
+          "pitch": 78,
+          "strength": 0.372,
+          "velocity": 60,
+          "string": 1,
+          "fret": 14
+        }
+      ]
+    },
+    {
+      "time": 47.59561,
+      "notes": [
+        {
+          "start": 47.59561,
+          "end": 47.88714,
+          "pitch": 66,
+          "strength": 0.413,
+          "velocity": 63,
+          "string": 3,
+          "fret": 11
+        }
+      ]
+    },
+    {
+      "time": 47.65366,
+      "notes": [
+        {
+          "start": 47.65366,
+          "end": 47.73621,
+          "pitch": 48,
+          "strength": 0.443,
+          "velocity": 65,
+          "string": 6,
+          "fret": 8
+        }
+      ]
+    },
+    {
+      "time": 47.75943,
+      "notes": [
+        {
+          "start": 47.75943,
+          "end": 47.91036,
+          "pitch": 50,
+          "strength": 0.533,
+          "velocity": 73,
+          "string": 5,
+          "fret": 5
+        },
+        {
+          "start": 47.79426,
+          "end": 47.94519,
+          "pitch": 57,
+          "strength": 0.377,
+          "velocity": 60,
+          "string": 4,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "time": 47.99163,
+      "notes": [
+        {
+          "start": 47.99163,
+          "end": 48.45603,
+          "pitch": 62,
+          "strength": 0.378,
+          "velocity": 60,
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "start": 48.00324,
+          "end": 48.44442,
+          "pitch": 50,
+          "strength": 0.641,
+          "velocity": 81,
+          "string": 5,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 48.22383,
+      "notes": [
+        {
+          "start": 48.22383,
+          "end": 48.36315,
+          "pitch": 54,
+          "strength": 0.438,
+          "velocity": 65,
+          "string": 4,
+          "fret": 4
+        },
+        {
+          "start": 48.23544,
+          "end": 48.39798,
+          "pitch": 59,
+          "strength": 0.476,
+          "velocity": 68,
+          "string": 3,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 48.38637,
+      "notes": [
+        {
+          "start": 48.38637,
+          "end": 48.51408,
+          "pitch": 42,
+          "strength": 0.444,
+          "velocity": 66,
+          "string": 6,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 48.44442,
+      "notes": [
+        {
+          "start": 48.44442,
+          "end": 48.66501,
+          "pitch": 50,
+          "strength": 0.557,
+          "velocity": 75,
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "start": 48.44442,
+          "end": 48.63018,
+          "pitch": 57,
+          "strength": 0.5,
+          "velocity": 70,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "start": 48.44442,
+          "end": 48.61857,
+          "pitch": 69,
+          "strength": 0.449,
+          "velocity": 66,
+          "string": 1,
+          "fret": 5
+        },
+        {
+          "start": 48.45603,
+          "end": 48.6534,
+          "pitch": 62,
+          "strength": 0.478,
+          "velocity": 68,
+          "string": 2,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 48.74628,
+      "notes": [
+        {
+          "start": 48.74628,
+          "end": 48.90882,
+          "pitch": 48,
+          "strength": 0.596,
+          "velocity": 78,
+          "string": 5,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 48.90882,
+      "notes": [
+        {
+          "start": 48.90882,
+          "end": 49.04814,
+          "pitch": 50,
+          "strength": 0.394,
+          "velocity": 62,
+          "string": 5,
+          "fret": 5
+        },
+        {
+          "start": 48.90882,
+          "end": 48.99009,
+          "pitch": 71,
+          "strength": 0.398,
+          "velocity": 62,
+          "string": 1,
+          "fret": 7
+        },
+        {
+          "start": 48.92043,
+          "end": 49.07136,
+          "pitch": 47,
+          "strength": 0.517,
+          "velocity": 71,
+          "string": 6,
+          "fret": 7
+        },
+        {
+          "start": 48.92043,
+          "end": 49.01331,
+          "pitch": 59,
+          "strength": 0.383,
+          "velocity": 61,
+          "string": 3,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 49.12941,
+      "notes": [
+        {
+          "start": 49.12941,
+          "end": 49.25712,
+          "pitch": 54,
+          "strength": 0.363,
+          "velocity": 59,
+          "string": 4,
+          "fret": 4
+        },
+        {
+          "start": 49.14102,
+          "end": 49.33839,
+          "pitch": 57,
+          "strength": 0.411,
+          "velocity": 63,
+          "string": 3,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 49.33839,
+      "notes": [
+        {
+          "start": 49.33839,
+          "end": 49.41966,
+          "pitch": 45,
+          "strength": 0.424,
+          "velocity": 64,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 49.41966,
+      "notes": [
+        {
+          "start": 49.41966,
+          "end": 49.57059,
+          "pitch": 45,
+          "strength": 0.643,
+          "velocity": 81,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 49.57059,
+      "notes": [
+        {
+          "start": 49.57059,
+          "end": 49.66347,
+          "pitch": 44,
+          "strength": 0.321,
+          "velocity": 56,
+          "string": 6,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 49.61703,
+      "notes": [
+        {
+          "start": 49.61703,
+          "end": 49.80407,
+          "pitch": 52,
+          "strength": 0.392,
+          "velocity": 61,
+          "string": 4,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 49.79246,
+      "notes": [
+        {
+          "start": 49.79246,
+          "end": 50.74448,
+          "pitch": 69,
+          "strength": 0.459,
+          "velocity": 67,
+          "string": 1,
+          "fret": 5
+        },
+        {
+          "start": 49.80407,
+          "end": 49.96661,
+          "pitch": 52,
+          "strength": 0.451,
+          "velocity": 66,
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "start": 49.80407,
+          "end": 50.26847,
+          "pitch": 57,
+          "strength": 0.469,
+          "velocity": 68,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "start": 49.81568,
+          "end": 50.48906,
+          "pitch": 45,
+          "strength": 0.645,
+          "velocity": 82,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 50.03627,
+      "notes": [
+        {
+          "start": 50.03627,
+          "end": 50.14076,
+          "pitch": 54,
+          "strength": 0.38,
+          "velocity": 60,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 50.25686,
+      "notes": [
+        {
+          "start": 50.25686,
+          "end": 50.63999,
+          "pitch": 52,
+          "strength": 0.449,
+          "velocity": 66,
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "start": 50.26847,
+          "end": 50.87219,
+          "pitch": 57,
+          "strength": 0.677,
+          "velocity": 84,
+          "string": 3,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 50.48906,
+      "notes": [
+        {
+          "start": 50.48906,
+          "end": 51.29015,
+          "pitch": 45,
+          "strength": 0.374,
+          "velocity": 60,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 50.7677,
+      "notes": [
+        {
+          "start": 50.7677,
+          "end": 50.89541,
+          "pitch": 50,
+          "strength": 0.396,
+          "velocity": 62,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 50.95346,
+      "notes": [
+        {
+          "start": 50.95346,
+          "end": 51.06956,
+          "pitch": 54,
+          "strength": 0.408,
+          "velocity": 63,
+          "string": 4,
+          "fret": 4
+        }
+      ]
+    },
+    {
+      "time": 51.12761,
+      "notes": [
+        {
+          "start": 51.12761,
+          "end": 51.2321,
+          "pitch": 40,
+          "strength": 0.49,
+          "velocity": 69,
+          "string": 6,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 51.17405,
+      "notes": [
+        {
+          "start": 51.17405,
+          "end": 51.40625,
+          "pitch": 52,
+          "strength": 0.324,
+          "velocity": 56,
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "start": 51.17405,
+          "end": 51.51074,
+          "pitch": 57,
+          "strength": 0.572,
+          "velocity": 76,
+          "string": 3,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 51.2321,
+      "notes": [
+        {
+          "start": 51.2321,
+          "end": 51.74422,
+          "pitch": 40,
+          "strength": 0.403,
+          "velocity": 62,
+          "string": 6,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 51.29015,
+      "notes": [
+        {
+          "start": 51.29015,
+          "end": 51.40625,
+          "pitch": 45,
+          "strength": 0.65,
+          "velocity": 82,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 51.40625,
+      "notes": [
+        {
+          "start": 51.40625,
+          "end": 52.47565,
+          "pitch": 45,
+          "strength": 0.712,
+          "velocity": 87,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 51.62684,
+      "notes": [
+        {
+          "start": 51.62684,
+          "end": 51.75583,
+          "pitch": 55,
+          "strength": 0.402,
+          "velocity": 62,
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "start": 51.62684,
+          "end": 51.97642,
+          "pitch": 67,
+          "strength": 0.669,
+          "velocity": 84,
+          "string": 1,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 51.74422,
+      "notes": [
+        {
+          "start": 51.74422,
+          "end": 52.23184,
+          "pitch": 40,
+          "strength": 0.488,
+          "velocity": 69,
+          "string": 6,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 51.8371,
+      "notes": [
+        {
+          "start": 51.8371,
+          "end": 52.08091,
+          "pitch": 52,
+          "strength": 0.457,
+          "velocity": 67,
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "start": 51.84871,
+          "end": 51.96481,
+          "pitch": 64,
+          "strength": 0.325,
+          "velocity": 56,
+          "string": 2,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 51.97642,
+      "notes": [
+        {
+          "start": 51.97642,
+          "end": 52.08091,
+          "pitch": 57,
+          "strength": 0.379,
+          "velocity": 60,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "start": 51.97642,
+          "end": 52.3015,
+          "pitch": 67,
+          "strength": 0.711,
+          "velocity": 87,
+          "string": 1,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 52.08091,
+      "notes": [
+        {
+          "start": 52.08091,
+          "end": 52.45243,
+          "pitch": 52,
+          "strength": 0.515,
+          "velocity": 71,
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "start": 52.08091,
+          "end": 52.28989,
+          "pitch": 57,
+          "strength": 0.479,
+          "velocity": 68,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "start": 52.08091,
+          "end": 52.19701,
+          "pitch": 61,
+          "strength": 0.427,
+          "velocity": 64,
+          "string": 2,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 52.28989,
+      "notes": [
+        {
+          "start": 52.28989,
+          "end": 52.75429,
+          "pitch": 57,
+          "strength": 0.513,
+          "velocity": 71,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "start": 52.3015,
+          "end": 52.5337,
+          "pitch": 67,
+          "strength": 0.632,
+          "velocity": 81,
+          "string": 1,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "time": 52.5337,
+      "notes": [
+        {
+          "start": 52.5337,
+          "end": 53.20708,
+          "pitch": 67,
+          "strength": 0.653,
+          "velocity": 82,
+          "string": 1,
+          "fret": 3
+        },
+        {
+          "start": 52.54531,
+          "end": 52.70785,
+          "pitch": 52,
+          "strength": 0.43,
+          "velocity": 64,
+          "string": 4,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 52.75429,
+      "notes": [
+        {
+          "start": 52.75429,
+          "end": 53.14903,
+          "pitch": 57,
+          "strength": 0.56,
+          "velocity": 75,
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "start": 52.7659,
+          "end": 52.91683,
+          "pitch": 45,
+          "strength": 0.379,
+          "velocity": 60,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 52.82395,
+      "notes": [
+        {
+          "start": 52.82395,
+          "end": 52.95166,
+          "pitch": 42,
+          "strength": 0.479,
+          "velocity": 68,
+          "string": 6,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 52.97488,
+      "notes": [
+        {
+          "start": 52.97488,
+          "end": 53.12581,
+          "pitch": 55,
+          "strength": 0.393,
+          "velocity": 61,
+          "string": 4,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 53.20708,
+      "notes": [
+        {
+          "start": 53.20708,
+          "end": 53.28835,
+          "pitch": 45,
+          "strength": 0.526,
+          "velocity": 72,
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "start": 53.20708,
+          "end": 53.41606,
+          "pitch": 75,
+          "strength": 0.522,
+          "velocity": 72,
+          "string": 1,
+          "fret": 11
+        }
+      ]
+    },
+    {
+      "time": 53.29996,
+      "notes": [
+        {
+          "start": 53.29996,
+          "end": 53.43928,
+          "pitch": 45,
+          "strength": 0.648,
+          "velocity": 82,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 53.42767,
+      "notes": [
+        {
+          "start": 53.42767,
+          "end": 53.52055,
+          "pitch": 61,
+          "strength": 0.389,
+          "velocity": 61,
+          "string": 4,
+          "fret": 11
+        },
+        {
+          "start": 53.43928,
+          "end": 53.60182,
+          "pitch": 52,
+          "strength": 0.382,
+          "velocity": 61,
+          "string": 6,
+          "fret": 12
+        },
+        {
+          "start": 53.43928,
+          "end": 53.88174,
+          "pitch": 57,
+          "strength": 0.568,
+          "velocity": 75,
+          "string": 5,
+          "fret": 12
+        },
+        {
+          "start": 53.43928,
+          "end": 53.53216,
+          "pitch": 76,
+          "strength": 0.454,
+          "velocity": 66,
+          "string": 1,
+          "fret": 12
+        }
+      ]
+    },
+    {
+      "time": 53.64954,
+      "notes": [
+        {
+          "start": 53.64954,
+          "end": 53.84691,
+          "pitch": 47,
+          "strength": 0.535,
+          "velocity": 73,
+          "string": 6,
+          "fret": 7
+        },
+        {
+          "start": 53.64954,
+          "end": 53.88174,
+          "pitch": 69,
+          "strength": 0.432,
+          "velocity": 65,
+          "string": 2,
+          "fret": 10
+        },
+        {
+          "start": 53.64954,
+          "end": 53.85852,
+          "pitch": 75,
+          "strength": 0.549,
+          "velocity": 74,
+          "string": 1,
+          "fret": 11
+        }
+      ]
+    },
+    {
+      "time": 53.87013,
+      "notes": [
+        {
+          "start": 53.87013,
+          "end": 54.03267,
+          "pitch": 64,
+          "strength": 0.415,
+          "velocity": 63,
+          "string": 3,
+          "fret": 9
+        },
+        {
+          "start": 53.87013,
+          "end": 54.0675,
+          "pitch": 76,
+          "strength": 0.474,
+          "velocity": 68,
+          "string": 1,
+          "fret": 12
+        },
+        {
+          "start": 53.88174,
+          "end": 54.05589,
+          "pitch": 49,
+          "strength": 0.48,
+          "velocity": 68,
+          "string": 6,
+          "fret": 9
+        },
+        {
+          "start": 53.88174,
+          "end": 54.33453,
+          "pitch": 57,
+          "strength": 0.502,
+          "velocity": 70,
+          "string": 5,
+          "fret": 12
+        },
+        {
+          "start": 53.88174,
+          "end": 54.24165,
+          "pitch": 69,
+          "strength": 0.427,
+          "velocity": 64,
+          "string": 2,
+          "fret": 10
+        }
+      ]
+    },
+    {
+      "time": 54.10233,
+      "notes": [
+        {
+          "start": 54.10233,
+          "end": 54.33453,
+          "pitch": 40,
+          "strength": 0.559,
+          "velocity": 75,
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "start": 54.10233,
+          "end": 54.33453,
+          "pitch": 74,
+          "strength": 0.643,
+          "velocity": 81,
+          "string": 1,
+          "fret": 10
+        }
+      ]
+    },
+    {
+      "time": 54.33453,
+      "notes": [
+        {
+          "start": 54.33453,
+          "end": 54.48546,
+          "pitch": 45,
+          "strength": 0.444,
+          "velocity": 66,
+          "string": 6,
+          "fret": 5
+        },
+        {
+          "start": 54.33453,
+          "end": 54.49707,
+          "pitch": 52,
+          "strength": 0.398,
+          "velocity": 62,
+          "string": 5,
+          "fret": 7
+        },
+        {
+          "start": 54.33453,
+          "end": 54.56673,
+          "pitch": 57,
+          "strength": 0.449,
+          "velocity": 66,
+          "string": 4,
+          "fret": 7
+        },
+        {
+          "start": 54.33453,
+          "end": 54.55512,
+          "pitch": 72,
+          "strength": 0.659,
+          "velocity": 83,
+          "string": 1,
+          "fret": 8
+        }
+      ]
+    },
+    {
+      "time": 54.55512,
+      "notes": [
+        {
+          "start": 54.55512,
+          "end": 54.75249,
+          "pitch": 54,
+          "strength": 0.451,
+          "velocity": 66,
+          "string": 5,
+          "fret": 9
+        },
+        {
+          "start": 54.55512,
+          "end": 54.78732,
+          "pitch": 73,
+          "strength": 0.567,
+          "velocity": 75,
+          "string": 1,
+          "fret": 9
+        }
+      ]
+    },
+    {
+      "time": 54.65961,
+      "notes": [
+        {
+          "start": 54.65961,
+          "end": 54.7641,
+          "pitch": 42,
+          "strength": 0.467,
+          "velocity": 67,
+          "string": 6,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "time": 54.78732,
+      "notes": [
+        {
+          "start": 54.78732,
+          "end": 54.9963,
+          "pitch": 40,
+          "strength": 0.665,
+          "velocity": 83,
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "start": 54.78732,
+          "end": 55.58841,
+          "pitch": 69,
+          "strength": 0.366,
+          "velocity": 59,
+          "string": 3,
+          "fret": 14
+        },
+        {
+          "start": 54.78732,
+          "end": 55.00791,
+          "pitch": 74,
+          "strength": 0.7,
+          "velocity": 86,
+          "string": 2,
+          "fret": 15
+        }
+      ]
+    },
+    {
+      "time": 55.00791,
+      "notes": [
+        {
+          "start": 55.00791,
+          "end": 55.25172,
+          "pitch": 45,
+          "strength": 0.62,
+          "velocity": 80,
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "start": 55.01952,
+          "end": 55.24011,
+          "pitch": 75,
+          "strength": 0.609,
+          "velocity": 79,
+          "string": 2,
+          "fret": 16
+        },
+        {
+          "start": 55.01952,
+          "end": 55.24011,
+          "pitch": 81,
+          "strength": 0.425,
+          "velocity": 64,
+          "string": 1,
+          "fret": 17
+        }
+      ]
+    },
+    {
+      "time": 55.24011,
+      "notes": [
+        {
+          "start": 55.24011,
+          "end": 55.44909,
+          "pitch": 76,
+          "strength": 0.566,
+          "velocity": 75,
+          "string": 2,
+          "fret": 17
+        },
+        {
+          "start": 55.24011,
+          "end": 55.36782,
+          "pitch": 81,
+          "strength": 0.419,
+          "velocity": 64,
+          "string": 1,
+          "fret": 17
+        },
+        {
+          "start": 55.25172,
+          "end": 55.69418,
+          "pitch": 45,
+          "strength": 0.656,
+          "velocity": 82,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 55.47231,
+      "notes": [
+        {
+          "start": 55.47231,
+          "end": 55.64774,
+          "pitch": 75,
+          "strength": 0.569,
+          "velocity": 76,
+          "string": 2,
+          "fret": 16
+        }
+      ]
+    },
+    {
+      "time": 55.69418,
+      "notes": [
+        {
+          "start": 55.69418,
+          "end": 55.91477,
+          "pitch": 45,
+          "strength": 0.709,
+          "velocity": 87,
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "start": 55.69418,
+          "end": 55.90316,
+          "pitch": 76,
+          "strength": 0.594,
+          "velocity": 78,
+          "string": 2,
+          "fret": 17
+        }
+      ]
+    },
+    {
+      "time": 55.91477,
+      "notes": [
+        {
+          "start": 55.91477,
+          "end": 55.99604,
+          "pitch": 62,
+          "strength": 0.383,
+          "velocity": 61,
+          "string": 5,
+          "fret": 17
+        },
+        {
+          "start": 55.91477,
+          "end": 56.0657,
+          "pitch": 81,
+          "strength": 0.394,
+          "velocity": 62,
+          "string": 1,
+          "fret": 17
+        },
+        {
+          "start": 55.92638,
+          "end": 56.14697,
+          "pitch": 74,
+          "strength": 0.677,
+          "velocity": 84,
+          "string": 2,
+          "fret": 15
+        }
+      ]
+    },
+    {
+      "time": 56.05409,
+      "notes": [
+        {
+          "start": 56.05409,
+          "end": 56.19341,
+          "pitch": 69,
+          "strength": 0.478,
+          "velocity": 68,
+          "string": 3,
+          "fret": 14
+        }
+      ]
+    },
+    {
+      "time": 56.14697,
+      "notes": [
+        {
+          "start": 56.14697,
+          "end": 56.28629,
+          "pitch": 72,
+          "strength": 0.407,
+          "velocity": 63,
+          "string": 2,
+          "fret": 13
+        },
+        {
+          "start": 56.17019,
+          "end": 56.36756,
+          "pitch": 45,
+          "strength": 0.525,
+          "velocity": 72,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 56.19341,
+      "notes": [
+        {
+          "start": 56.19341,
+          "end": 56.37917,
+          "pitch": 54,
+          "strength": 0.354,
+          "velocity": 58,
+          "string": 6,
+          "fret": 14
+        }
+      ]
+    },
+    {
+      "time": 56.37917,
+      "notes": [
+        {
+          "start": 56.37917,
+          "end": 56.70425,
+          "pitch": 54,
+          "strength": 0.439,
+          "velocity": 65,
+          "string": 5,
+          "fret": 9
+        },
+        {
+          "start": 56.37917,
+          "end": 56.57654,
+          "pitch": 73,
+          "strength": 0.507,
+          "velocity": 71,
+          "string": 1,
+          "fret": 9
+        },
+        {
+          "start": 56.39078,
+          "end": 56.54171,
+          "pitch": 61,
+          "strength": 0.395,
+          "velocity": 62,
+          "string": 4,
+          "fret": 11
+        },
+        {
+          "start": 56.414,
+          "end": 56.55332,
+          "pitch": 69,
+          "strength": 0.417,
+          "velocity": 63,
+          "string": 2,
+          "fret": 10
+        }
+      ]
+    },
+    {
+      "time": 56.58815,
+      "notes": [
+        {
+          "start": 56.58815,
+          "end": 56.83196,
+          "pitch": 50,
+          "strength": 0.579,
+          "velocity": 76,
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "start": 56.62298,
+          "end": 56.85518,
+          "pitch": 62,
+          "strength": 0.459,
+          "velocity": 67,
+          "string": 3,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "time": 56.83196,
+      "notes": [
+        {
+          "start": 56.83196,
+          "end": 57.51695,
+          "pitch": 50,
+          "strength": 0.776,
+          "velocity": 92,
+          "string": 5,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "time": 57.00611,
+      "notes": [
+        {
+          "start": 57.00611,
+          "end": 57.08738,
+          "pitch": 48,
+          "strength": 0.368,
+          "velocity": 59,
+          "string": 6,
+          "fret": 8
+        },
+        {
+          "start": 57.04094,
+          "end": 57.12221,
+          "pitch": 57,
+          "strength": 0.302,
+          "velocity": 54,
+          "string": 4,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "time": 57.05255,
+      "notes": [
+        {
+          "start": 57.05255,
+          "end": 57.14543,
+          "pitch": 72,
+          "strength": 0.487,
+          "velocity": 69,
+          "string": 1,
+          "fret": 8
+        }
+      ]
+    },
+    {
+      "time": 57.30797,
+      "notes": [
+        {
+          "start": 57.30797,
+          "end": 57.43568,
+          "pitch": 59,
+          "strength": 0.425,
+          "velocity": 64,
+          "string": 2,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 57.50534,
+      "notes": [
+        {
+          "start": 57.50534,
+          "end": 57.7156,
+          "pitch": 42,
+          "strength": 0.63,
+          "velocity": 80,
+          "string": 6,
+          "fret": 2
+        },
+        {
+          "start": 57.51695,
+          "end": 57.97102,
+          "pitch": 50,
+          "strength": 0.714,
+          "velocity": 87,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 57.73882,
+      "notes": [
+        {
+          "start": 57.73882,
+          "end": 57.95941,
+          "pitch": 78,
+          "strength": 0.498,
+          "velocity": 70,
+          "string": 2,
+          "fret": 19
+        },
+        {
+          "start": 57.73882,
+          "end": 57.95941,
+          "pitch": 84,
+          "strength": 0.397,
+          "velocity": 62,
+          "string": 1,
+          "fret": 20
+        }
+      ]
+    },
+    {
+      "time": 57.82009,
+      "notes": [
+        {
+          "start": 57.82009,
+          "end": 58.02907,
+          "pitch": 45,
+          "strength": 0.329,
+          "velocity": 56,
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "start": 57.84331,
+          "end": 57.92458,
+          "pitch": 62,
+          "strength": 0.406,
+          "velocity": 63,
+          "string": 6,
+          "fret": 22
+        }
+      ]
+    },
+    {
+      "time": 57.95941,
+      "notes": [
+        {
+          "start": 57.95941,
+          "end": 58.4122,
+          "pitch": 78,
+          "strength": 0.52,
+          "velocity": 72,
+          "string": 2,
+          "fret": 19
+        },
+        {
+          "start": 57.95941,
+          "end": 58.13356,
+          "pitch": 84,
+          "strength": 0.473,
+          "velocity": 68,
+          "string": 1,
+          "fret": 20
+        },
+        {
+          "start": 57.97102,
+          "end": 58.19161,
+          "pitch": 50,
+          "strength": 0.603,
+          "velocity": 78,
+          "string": 4,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 58.02907,
+      "notes": [
+        {
+          "start": 58.02907,
+          "end": 58.12195,
+          "pitch": 45,
+          "strength": 0.416,
+          "velocity": 63,
+          "string": 5,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "time": 58.19161,
+      "notes": [
+        {
+          "start": 58.19161,
+          "end": 58.4122,
+          "pitch": 50,
+          "strength": 0.604,
+          "velocity": 78,
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "start": 58.19161,
+          "end": 58.4122,
+          "pitch": 84,
+          "strength": 0.375,
+          "velocity": 60,
+          "string": 1,
+          "fret": 20
+        }
+      ]
+    },
+    {
+      "time": 58.24966,
+      "notes": [
+        {
+          "start": 58.24966,
+          "end": 58.4122,
+          "pitch": 47,
+          "strength": 0.52,
+          "velocity": 72,
+          "string": 6,
+          "fret": 7
+        }
+      ]
+    },
+    {
+      "time": 58.4122,
+      "notes": [
+        {
+          "start": 58.4122,
+          "end": 58.60957,
+          "pitch": 45,
+          "strength": 0.498,
+          "velocity": 70,
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "start": 58.4122,
+          "end": 58.6444,
+          "pitch": 50,
+          "strength": 0.69,
+          "velocity": 85,
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "start": 58.4122,
+          "end": 58.6444,
+          "pitch": 78,
+          "strength": 0.567,
+          "velocity": 75,
+          "string": 2,
+          "fret": 19
+        },
+        {
+          "start": 58.4122,
+          "end": 58.6444,
+          "pitch": 84,
+          "strength": 0.511,
+          "velocity": 71,
+          "string": 1,
+          "fret": 20
+        }
+      ]
+    },
+    {
+      "time": 58.6444,
+      "notes": [
+        {
+          "start": 58.6444,
+          "end": 58.86499,
+          "pitch": 50,
+          "strength": 0.769,
+          "velocity": 92,
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "start": 58.6444,
+          "end": 58.84177,
+          "pitch": 78,
+          "strength": 0.491,
+          "velocity": 69,
+          "string": 2,
+          "fret": 19
+        },
+        {
+          "start": 58.6444,
+          "end": 59.00431,
+          "pitch": 84,
+          "strength": 0.398,
+          "velocity": 62,
+          "string": 1,
+          "fret": 20
+        }
+      ]
+    },
+    {
+      "time": 58.86499,
+      "notes": [
+        {
+          "start": 58.86499,
+          "end": 59.32939,
+          "pitch": 50,
+          "strength": 0.641,
+          "velocity": 81,
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "start": 58.86499,
+          "end": 59.07397,
+          "pitch": 57,
+          "strength": 0.439,
+          "velocity": 65,
+          "string": 6,
+          "fret": 17
+        },
+        {
+          "start": 58.86499,
+          "end": 59.54998,
+          "pitch": 69,
+          "strength": 0.422,
+          "velocity": 64,
+          "string": 3,
+          "fret": 14
+        },
+        {
+          "start": 58.86499,
+          "end": 59.06236,
+          "pitch": 76,
+          "strength": 0.594,
+          "velocity": 78,
+          "string": 2,
+          "fret": 17
+        }
+      ]
+    },
+    {
+      "time": 59.09719,
+      "notes": [
+        {
+          "start": 59.09719,
+          "end": 59.17846,
+          "pitch": 55,
+          "strength": 0.322,
+          "velocity": 56,
+          "string": 6,
+          "fret": 15
+        },
+        {
+          "start": 59.1088,
+          "end": 59.29456,
+          "pitch": 59,
+          "strength": 0.448,
+          "velocity": 66,
+          "string": 5,
+          "fret": 14
+        },
+        {
+          "start": 59.1088,
+          "end": 59.25973,
+          "pitch": 74,
+          "strength": 0.396,
+          "velocity": 62,
+          "string": 2,
+          "fret": 15
+        },
+        {
+          "start": 59.1088,
+          "end": 59.28295,
+          "pitch": 78,
+          "strength": 0.395,
+          "velocity": 62,
+          "string": 1,
+          "fret": 14
+        }
+      ]
+    },
+    {
+      "time": 59.32939,
+      "notes": [
+        {
+          "start": 59.32939,
+          "end": 59.62092,
+          "pitch": 50,
+          "strength": 0.596,
+          "velocity": 78,
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "start": 59.32939,
+          "end": 59.56159,
+          "pitch": 72,
+          "strength": 0.572,
+          "velocity": 76,
+          "string": 2,
+          "fret": 13
+        }
+      ]
+    },
+    {
+      "time": 59.54998,
+      "notes": [
+        {
+          "start": 59.54998,
+          "end": 59.62092,
+          "pitch": 69,
+          "strength": 0.632,
+          "velocity": 81,
+          "string": 3,
+          "fret": 14
+        }
+      ]
+    }
+  ],
+  "omitted_unplayable_detections": [
+    {
+      "start": 26.11592,
+      "end": 26.35973,
+      "pitch": 40,
+      "strength": 0.411,
+      "velocity": 63
+    },
+    {
+      "start": 47.09638,
+      "end": 47.17765,
+      "pitch": 80,
+      "strength": 0.372,
+      "velocity": 60
+    },
+    {
+      "start": 53.88174,
+      "end": 54.00945,
+      "pitch": 81,
+      "strength": 0.362,
+      "velocity": 59
+    },
+    {
+      "start": 57.51695,
+      "end": 57.73882,
+      "pitch": 84,
+      "strength": 0.426,
+      "velocity": 64
+    },
+    {
+      "start": 58.18,
+      "end": 58.2961,
+      "pitch": 54,
+      "strength": 0.357,
+      "velocity": 59
+    }
+  ]
+}
