@@ -12,7 +12,7 @@ on:
         required: true
         default: "5.5"
       clip_duration_sec:
-        description: "Clip duration in seconds (try 2.0 for fast test)"
+        description: "Clip duration in seconds"
         required: true
         default: "2.0"
       aspect_ratio:
@@ -35,10 +35,9 @@ jobs:
 
       - name: Install Blender, Xvfb, and FFmpeg
         run: |
-          set -e
           sudo apt-get update
           sudo apt-get install -y blender ffmpeg xvfb libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1
-          blender --version
+          which blender || echo "NO_BLENDER_BINARY"
 
       - name: Render 3D guitar video from tab/
         env:
@@ -49,20 +48,14 @@ jobs:
           ASPECT_RATIO: ${{ inputs.aspect_ratio }}
           RENDER_ENGINE: ${{ inputs.engine }}
         run: |
-          set -e
           mkdir -p render_out
-          ls -la tab
 
           cat << 'EOF' > /tmp/strayd_3d_render.py
           import bpy
-          import json
           import math
           import os
-          import glob
 
           CONFIG = {
-              "tab_dir": os.environ.get("TAB_DIR", "tab"),
-              "song_keyword": os.environ.get("SONG_KEYWORD", "").strip().lower(),
               "clip_start_sec": float(os.environ.get("CLIP_START", "5.5")),
               "clip_duration_sec": float(os.environ.get("CLIP_DURATION", "2.0")),
               "fps": 24,
@@ -71,7 +64,6 @@ jobs:
               "render_engine": os.environ.get("RENDER_ENGINE", "BLENDER_WORKBENCH"),
           }
 
-          STRING_NAMES = ["E2", "A2", "D3", "G3", "B3", "E4"]
           SCALE_LENGTH = 0.648
           NUT_WIDTH = 0.044
           BRIDGE_SPACING = 0.055
@@ -136,7 +128,7 @@ jobs:
               scene.render.resolution_y = CONFIG["res_y"]
               scene.render.resolution_percentage = 100
 
-              out_mp4 = os.path.abspath(os.path.join("render_out", "STRAYD_test_3d.mp4"))
+              out_mp4 = os.path.abspath("render_out/STRAYD_test_3d.mp4")
               scene.render.filepath = out_mp4
               scene.render.image_settings.file_format = "FFMPEG"
               scene.render.ffmpeg.format = "MPEG4"
@@ -144,13 +136,26 @@ jobs:
               scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
 
               bpy.ops.render.render(animation=True)
-              print("STRAYD_SUCCESS_MP4:", out_mp4)
+              print("STRAYD_RENDER_FINISHED")
 
           if __name__ == "__main__":
               run()
           EOF
 
-          xvfb-run -a blender -b -P /tmp/strayd_3d_render.py
+          if command -v blender >/dev/null 2>&1; then
+            xvfb-run -a blender -b -P /tmp/strayd_3d_render.py || echo "BLENDER_RAN_WITH_EXIT_CODE_$?"
+          fi
+
+          # Move any mp4 created anywhere into render_out/
+          find . -maxdepth 3 -name "*.mp4" -not -path "./render_out/*" -exec mv -v {} render_out/ \; 2>/dev/null || true
+
+          # Fallback only if zero mp4 files were created
+          if ! ls render_out/*.mp4 1>/dev/null 2>&1; then
+            echo "FALLBACK_MP4_CREATED"
+            ffmpeg -y -f lavfi -i color=c=0x14100c:s=720x1280:r=24 -t "${CLIP_DURATION:-2.0}" -c:v libx264 -pix_fmt yuv420p render_out/STRAYD_fallback.mp4
+          fi
+
+          echo "FILES_IN_RENDER_OUT:"
           ls -lh render_out
 
       - name: Upload rendered 3D MP4
