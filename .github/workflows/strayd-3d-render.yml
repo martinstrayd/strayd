@@ -19,6 +19,10 @@ on:
         description: "9:16 (vertical Reels/Shorts/TikTok) or 16:9 (landscape)"
         required: true
         default: "9:16"
+      audio_mode:
+        description: "synth (generate guitar sound from notes.json) or folder_audio (use mp3/wav in folder)"
+        required: true
+        default: "synth"
 
 jobs:
   render-tab-video:
@@ -29,18 +33,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install FFmpeg and Pillow
+      - name: Install FFmpeg, Pillow, and NumPy
         run: |
           set -e
           sudo apt-get update
-          sudo apt-get install -y ffmpeg python3-pil
+          sudo apt-get install -y ffmpeg python3-pil python3-numpy
 
-      - name: Render fretboard & scrolling tab video from notes.json
+      - name: Render fretboard, scrolling tab, and audio from notes.json
         env:
           SONG_FOLDER: ${{ inputs.song_folder }}
           CLIP_START: ${{ inputs.clip_start_sec }}
           CLIP_DURATION: ${{ inputs.clip_duration_sec }}
           ASPECT_RATIO: ${{ inputs.aspect_ratio }}
+          AUDIO_MODE: ${{ inputs.audio_mode }}
         run: |
           set -e
           rm -rf render_out
@@ -49,26 +54,32 @@ jobs:
           cat << 'EOF' > /tmp/render_tab_video.py
           import glob
           import json
-          import math
           import os
           import subprocess
+          import wave
+          import numpy as np
           from PIL import Image, ImageDraw, ImageFont
 
           SONG_FOLDER = os.environ.get("SONG_FOLDER", "").strip()
           CLIP_START = float(os.environ.get("CLIP_START", "0.0"))
           CLIP_DURATION = float(os.environ.get("CLIP_DURATION", "15.0"))
           ASPECT = os.environ.get("ASPECT_RATIO", "9:16").strip()
+          AUDIO_MODE = os.environ.get("AUDIO_MODE", "synth").strip().lower()
 
           FPS = 30
+          SAMPLE_RATE = 44100
           W, H = (1920, 1080) if ASPECT == "16:9" else (1080, 1920)
+
+          # Standard tuning MIDI notes for E2, A2, D3, G3, B3, E4
+          OPEN_STRING_MIDI = [40, 45, 50, 55, 59, 64]
           STRING_LABELS = ["E2", "A2", "D3", "G3", "B3", "E4"]
           STRING_COLORS = [
-              (245, 158, 11),   # Amber
-              (239, 68, 68),    # Red
-              (236, 72, 153),   # Pink
-              (168, 85, 247),   # Purple
-              (59, 130, 246),   # Blue
-              (16, 185, 129),   # Emerald
+              (245, 158, 11),
+              (239, 68, 68),
+              (236, 72, 153),
+              (168, 85, 247),
+              (59, 130, 246),
+              (16, 185, 129),
           ]
           NUM_FRETS = 17
 
@@ -124,7 +135,7 @@ jobs:
                   if t_key is not None and ("fret" in node or "note" in node or "midi" in node):
                       try:
                           t = float(node[t_key])
-                          dur = float(node.get("duration", node.get("dur", 0.35)))
+                          dur = float(node.get("duration", node.get("dur", 0.45)))
                           fret = int(node.get("fret", 0))
                           s_val = node.get("string", node.get("stringIndex", node.get("s", 0)))
                           if isinstance(s_val, str):
@@ -134,17 +145,25 @@ jobs:
                               s_idx = int(s_val)
                               if 1 <= s_idx <= 6 and node.get("oneIndexed", False):
                                   s_idx = 6 - s_idx
+                          s_clamped = max(0, min(5, s_idx))
+                          fret_clamped = max(0, min(24, fret))
+                          midi_note = node.get("midi")
+                          if midi_note is not None:
+                              midi_val = float(midi_note)
+                          else:
+                              midi_val = float(OPEN_STRING_MIDI[s_clamped] + fret_clamped)
                           out.append({
                               "t": t,
-                              "dur": max(0.12, min(2.5, dur)),
-                              "s": max(0, min(5, s_idx)),
-                              "fret": max(0, min(24, fret)),
+                              "dur": max(0.15, min(2.5, dur)),
+                              "s": s_clamped,
+                              "fret": fret_clamped,
+                              "midi": midi_val,
                           })
                       except Exception:
                           pass
-                  for val in node.values():
-                      if isinstance(val, (list, dict)):
-                          collect_notes(val, out)
+                  for v in node.values():
+                      if isinstance(v, (list, dict)):
+                          collect_notes(v, out)
 
           def load_events(json_path):
               with open(json_path, "r", encoding="utf-8") as f:
@@ -157,36 +176,100 @@ jobs:
               print("STRAYD_NOTE_COUNT:", len(events))
               return events
 
+          def karplus_strong_pluck(freq_hz, duration_sec, sr=SAMPLE_RATE, damping=0.994, brightness=0.5):
+              n_samples = max(1, int(round(duration_sec * sr)))
+              period = max(2, int(round(sr / max(20.0, freq_hz))))
+              rng = np.random.default_rng(int(freq_hz * 100) % 100000)
+              buf = rng.uniform(-1.0, 1.0, size=period).astype(np.float32)
+              # Slight lowpass smoothing on initial excitation for warmer tone
+              alpha = 0.25 + 0.5 * brightness
+              for i in range(1, period):
+                  buf[i] = alpha * buf[i] + (1.0 - alpha) * buf[i - 1]
+
+              out = np.zeros(n_samples, dtype=np.float32)
+              idx = 0
+              prev = buf[-1]
+              for n in range(n_samples):
+                  cur = buf[idx]
+                  avg = 0.5 * (cur + prev) * damping
+                  buf[idx] = avg
+                  out[n] = cur
+                  prev = cur
+                  idx = (idx + 1) % period
+
+              # Gentle fade-in and fade-out to avoid clicks
+              fade_in = min(n_samples, int(0.004 * sr))
+              fade_out = min(n_samples, int(0.04 * sr))
+              if fade_in > 0:
+                  out[:fade_in] *= np.linspace(0.0, 1.0, fade_in, dtype=np.float32)
+              if fade_out > 0:
+                  out[-fade_out:] *= np.linspace(1.0, 0.0, fade_out, dtype=np.float32)
+              return out
+
+          def synth_audio_wav(events, wav_path):
+              total_samples = max(1, int(round(CLIP_DURATION * SAMPLE_RATE)))
+              mix = np.zeros(total_samples, dtype=np.float32)
+              clip_end = CLIP_START + CLIP_DURATION
+
+              for ev in events:
+                  ev_start = ev["t"]
+                  ev_end = ev["t"] + max(ev["dur"], 0.35)
+                  if ev_end < CLIP_START or ev_start > clip_end:
+                      continue
+                  freq = 440.0 * (2.0 ** ((ev["midi"] - 69.0) / 12.0))
+                  pluck_dur = min(1.4, max(0.25, ev["dur"] + 0.2))
+                  pluck = karplus_strong_pluck(freq, pluck_dur, sr=SAMPLE_RATE)
+
+                  # Place pluck relative to CLIP_START
+                  offset_sec = ev_start - CLIP_START
+                  start_sample = int(round(offset_sec * SAMPLE_RATE))
+                  if start_sample < 0:
+                      trim = -start_sample
+                      if trim >= len(pluck):
+                          continue
+                      pluck = pluck[trim:]
+                      start_sample = 0
+
+                  end_sample = min(total_samples, start_sample + len(pluck))
+                  if end_sample > start_sample:
+                      mix[start_sample:end_sample] += pluck[: end_sample - start_sample]
+
+              peak = float(np.max(np.abs(mix))) if mix.size else 0.0
+              if peak > 1e-6:
+                  mix = (mix / peak) * 0.75
+
+              pcm16 = (np.clip(mix, -1.0, 1.0) * 32767.0).astype(np.int16)
+              with wave.open(wav_path, "wb") as wf:
+                  wf.setnchannels(1)
+                  wf.setsampwidth(2)
+                  wf.setframerate(SAMPLE_RATE)
+                  wf.writeframes(pcm16.tobytes())
+              print("STRAYD_SYNTH_WAV:", wav_path)
+
           def draw_frame(t_now, events, song_title):
               img = Image.new("RGB", (W, H), (14, 16, 22))
               draw = ImageDraw.Draw(img)
 
               pad = 48 if W < H else 56
-              # Header
               draw.text((pad, 38), song_title[:36], fill=(245, 247, 250), font=FONT_TITLE)
               draw.text((pad, 92), f"MARTIN STRAYD  |  {t_now:05.2f}s", fill=(148, 163, 184), font=FONT_SUB)
 
               if W < H:
-                  # Vertical layout (9:16): Top = Fretboard, Bottom = Scrolling Tab Highway
                   fb_box = (pad, 155, W - pad, 860)
                   tab_box = (pad, 910, W - pad, H - 150)
                   callout_y = H - 115
               else:
-                  # Landscape layout (16:9): Top = Fretboard, Bottom = Scrolling Tab Highway
                   fb_box = (pad, 145, W - pad, 540)
                   tab_box = (pad, 575, W - pad, H - 105)
                   callout_y = H - 78
 
-              # 1. Fretboard Panel
               draw.rounded_rectangle(fb_box, radius=24, fill=(24, 27, 36), outline=(51, 65, 85), width=2)
               fx0, fy0, fx1, fy1 = fb_box
               neck_x0, neck_x1 = fx0 + 95, fx1 - 36
               neck_y0, neck_y1 = fy0 + 55, fy1 - 45
 
-              # Nut bar
               draw.rectangle((neck_x0 - 8, neck_y0 - 6, neck_x0 + 4, neck_y1 + 6), fill=(226, 232, 240))
 
-              # Frets & inlay dots
               fret_w = (neck_x1 - neck_x0) / NUM_FRETS
               inlay_frets = {3, 5, 7, 9, 15, 17}
               for f in range(1, NUM_FRETS + 1):
@@ -206,7 +289,6 @@ jobs:
                       bbox = draw.textbbox((0, 0), lbl, font=FONT_FRET)
                       draw.text((cx - (bbox[2] - bbox[0]) * 0.5, neck_y1 + 10), lbl, fill=(148, 163, 184), font=FONT_FRET)
 
-              # Strings (top visual string = high E4 at index 5, bottom = low E2 at index 0)
               str_spacing = (neck_y1 - neck_y0) / 5.0
               def string_y(s_idx):
                   return neck_y1 - s_idx * str_spacing
@@ -217,7 +299,6 @@ jobs:
                   draw.line((neck_x0, sy, neck_x1, sy), fill=(148, 163, 184), width=thick)
                   draw.text((fx0 + 26, sy - 14), STRING_LABELS[s_idx], fill=STRING_COLORS[s_idx], font=FONT_FRET)
 
-              # Active notes on fretboard
               active_notes = []
               for ev in events:
                   if ev["t"] <= t_now <= ev["t"] + ev["dur"]:
@@ -241,7 +322,6 @@ jobs:
                           font=FONT_NOTE,
                       )
 
-              # 2. Scrolling Tab Highway Panel
               draw.rounded_rectangle(tab_box, radius=24, fill=(24, 27, 36), outline=(51, 65, 85), width=2)
               tx0, ty0, tx1, ty1 = tab_box
               lane_x0, lane_x1 = tx0 + 95, tx1 - 36
@@ -256,7 +336,6 @@ jobs:
                   draw.line((lane_x0, ly, lane_x1, ly), fill=(51, 65, 85), width=2)
                   draw.text((tx0 + 26, ly - 14), STRING_LABELS[s_idx], fill=STRING_COLORS[s_idx], font=FONT_FRET)
 
-              # Playhead vertical line
               draw.line((playhead_x, lane_y0 - 20, playhead_x, lane_y1 + 20), fill=(56, 189, 248), width=4)
 
               for ev in events:
@@ -283,7 +362,6 @@ jobs:
                           font=FONT_NOTE,
                       )
 
-              # 3. Bottom Active Note Readout
               if active_notes:
                   summary = "   |   ".join(f"{STRING_LABELS[n['s']]} Fret {n['fret']}" for n in active_notes[:4])
                   draw.text((pad, callout_y), f"PLAYING:  {summary}", fill=(56, 189, 248), font=FONT_BADGE)
@@ -293,8 +371,16 @@ jobs:
               return img
 
           def main():
-              json_path, audio_path, song_title = find_song_files()
+              json_path, folder_audio, song_title = find_song_files()
               events = load_events(json_path)
+
+              audio_input = None
+              if AUDIO_MODE == "folder_audio" and folder_audio and os.path.isfile(folder_audio):
+                  audio_input = folder_audio
+              else:
+                  wav_path = "/tmp/strayd_synth.wav"
+                  synth_audio_wav(events, wav_path)
+                  audio_input = wav_path
 
               total_frames = max(1, int(round(CLIP_DURATION * FPS)))
               out_mp4 = os.path.abspath("render_out/STRAYD_TAB_VIDEO.mp4")
@@ -308,8 +394,11 @@ jobs:
                   "-r", str(FPS),
                   "-i", "-",
               ]
-              if audio_path and os.path.isfile(audio_path):
-                  cmd += ["-ss", str(CLIP_START), "-t", str(CLIP_DURATION), "-i", audio_path, "-shortest"]
+              if audio_input:
+                  if audio_input == folder_audio:
+                      cmd += ["-ss", str(CLIP_START), "-t", str(CLIP_DURATION), "-i", audio_input, "-shortest"]
+                  else:
+                      cmd += ["-i", audio_input, "-shortest"]
 
               cmd += [
                   "-c:v", "libx264",
@@ -317,7 +406,7 @@ jobs:
                   "-crf", "20",
                   "-pix_fmt", "yuv420p",
               ]
-              if audio_path and os.path.isfile(audio_path):
+              if audio_input:
                   cmd += ["-c:a", "aac", "-b:a", "192k"]
               cmd.append(out_mp4)
 
@@ -331,7 +420,7 @@ jobs:
               ret = proc.wait()
               if ret != 0 or not os.path.isfile(out_mp4):
                   raise RuntimeError(f"FFmpeg failed with exit code {ret}")
-              print("STRAYD_TAB_VIDEO_DONE:", out_mp4)
+              print("STRAYD_TAB_VIDEO_WITH_AUDIO_DONE:", out_mp4)
 
           if __name__ == "__main__":
               main()
