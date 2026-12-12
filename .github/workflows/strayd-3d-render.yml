@@ -167,6 +167,19 @@ jobs:
               tip.location = (0.0, 0.0, 0.003)
               return parent
 
+          def configure_video_output(scene, out_mp4):
+              scene.render.filepath = out_mp4
+              img = scene.render.image_settings
+              if hasattr(img, "media_type"):
+                  img.media_type = "VIDEO"
+              else:
+                  img.file_format = "FFMPEG"
+              scene.render.ffmpeg.format = "MPEG4"
+              scene.render.ffmpeg.codec = "H264"
+              scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
+              scene.render.ffmpeg.audio_codec = "AAC"
+              scene.render.ffmpeg.audio_bitrate = 192
+
           def main():
               json_path, audio_path = find_song_files()
               events = load_events(json_path)
@@ -258,13 +271,7 @@ jobs:
               scene.render.resolution_percentage = 100
 
               out_mp4 = os.path.abspath("render_out/STRAYD_3D_RENDER.mp4")
-              scene.render.filepath = out_mp4
-              scene.render.image_settings.file_format = "FFMPEG"
-              scene.render.ffmpeg.format = "MPEG4"
-              scene.render.ffmpeg.codec = "H264"
-              scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
-              scene.render.ffmpeg.audio_codec = "AAC"
-              scene.render.ffmpeg.audio_bitrate = 192
+              configure_video_output(scene, out_mp4)
 
               bpy.ops.render.render(animation=True)
               if not os.path.isfile(out_mp4):
