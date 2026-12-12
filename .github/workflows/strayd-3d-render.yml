@@ -1,28 +1,24 @@
-name: STRAYD 3D Guitar Render (All-in-One)
+name: STRAYD 3D Guitar Render
 
 on:
   workflow_dispatch:
     inputs:
-      song_keyword:
-        description: "Folder or song name inside tab/ (e.g. Christmas_Snow_and_Blow_Edit_1 or kundacafe)"
-        required: false
+      song_folder:
+        description: "Folder inside tab/ (e.g. Christmas_Snow_and_Blow_Edit_1 or kundacafe-martin-strayd-singles)"
+        required: true
         default: "Christmas_Snow_and_Blow_Edit_1"
       clip_start_sec:
         description: "Start time in seconds"
         required: true
         default: "5.5"
       clip_duration_sec:
-        description: "Clip duration in seconds"
+        description: "Clip duration in seconds (use 3.0 for fast test, 15.0 for 15s clip)"
         required: true
-        default: "15.0"
+        default: "3.0"
       aspect_ratio:
         description: "9:16 or 16:9"
         required: true
         default: "9:16"
-      engine:
-        description: "BLENDER_WORKBENCH or CYCLES"
-        required: true
-        default: "BLENDER_WORKBENCH"
 
 jobs:
   render-3d-guitar:
@@ -39,82 +35,54 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y blender ffmpeg xvfb libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1
 
-      - name: Render 3D guitar and hands from tab subfolders
+      - name: Render 3D guitar and hands from tab/<song_folder>/notes.json
         env:
-          TAB_DIR: "tab"
-          SONG_KEYWORD: ${{ inputs.song_keyword }}
+          SONG_FOLDER: ${{ inputs.song_folder }}
           CLIP_START: ${{ inputs.clip_start_sec }}
           CLIP_DURATION: ${{ inputs.clip_duration_sec }}
           ASPECT_RATIO: ${{ inputs.aspect_ratio }}
-          RENDER_ENGINE: ${{ inputs.engine }}
         run: |
           set -e
           rm -rf render_out
           mkdir -p render_out
 
-          cat << 'EOF' > /tmp/strayd_3d_render.py
+          cat << 'EOF' > /tmp/render_guitar.py
           import bpy
           import json
           import math
           import os
-          import glob
 
-          CONFIG = {
-              "tab_dir": os.environ.get("TAB_DIR", "tab"),
-              "song_keyword": os.environ.get("SONG_KEYWORD", "").strip().lower(),
-              "clip_start_sec": float(os.environ.get("CLIP_START", "5.5")),
-              "clip_duration_sec": float(os.environ.get("CLIP_DURATION", "15.0")),
-              "fps": 24,
-              "res_x": 1280 if os.environ.get("ASPECT_RATIO") == "16:9" else 720,
-              "res_y": 720 if os.environ.get("ASPECT_RATIO") == "16:9" else 1280,
-              "render_engine": os.environ.get("RENDER_ENGINE", "BLENDER_WORKBENCH"),
-          }
+          SONG_FOLDER = os.environ.get("SONG_FOLDER", "Christmas_Snow_and_Blow_Edit_1").strip()
+          CLIP_START = float(os.environ.get("CLIP_START", "5.5"))
+          CLIP_DURATION = float(os.environ.get("CLIP_DURATION", "3.0"))
+          ASPECT = os.environ.get("ASPECT_RATIO", "9:16")
+
+          FPS = 24
+          RES_X = 1280 if ASPECT == "16:9" else 720
+          RES_Y = 720 if ASPECT == "16:9" else 1280
 
           STRING_NAMES = ["E2", "A2", "D3", "G3", "B3", "E4"]
           STRING_RADII = [0.0014, 0.00115, 0.0009, 0.00068, 0.00045, 0.00033]
-          SCALE_LENGTH = 0.648
-          NUT_WIDTH = 0.044
-          BRIDGE_SPACING = 0.055
-          NUM_FRETS = 20
+          SCALE_LEN = 0.648
+          NUT_W = 0.044
+          BRIDGE_W = 0.055
+          FRETS = 20
 
-          def discover_song_files():
-              tab_root = CONFIG["tab_dir"]
-              kw = CONFIG["song_keyword"]
-              all_jsons = sorted(glob.glob(os.path.join(tab_root, "**", "*.json"), recursive=True))
-              song_jsons = [p for p in all_jsons if os.path.basename(p).lower() != "songs.json"]
-              audio_files = sorted(
-                  glob.glob(os.path.join(tab_root, "**", "*.mp3"), recursive=True)
-                  + glob.glob(os.path.join(tab_root, "**", "*.wav"), recursive=True)
-                  + glob.glob(os.path.join(tab_root, "**", "*.m4a"), recursive=True)
-              )
+          def fret_y(f):
+              return 0.0 if f <= 0 else -SCALE_LEN * (1.0 - (2.0 ** (-f / 12.0)))
 
-              chosen_json = None
-              if song_jsons:
-                  if kw:
-                      exact_or_sub = [p for p in song_jsons if kw in p.lower()]
-                      chosen_json = exact_or_sub[0] if exact_or_sub else song_jsons[0]
-                  else:
-                      chosen_json = song_jsons[0]
+          def fret_mid_y(f):
+              return 0.012 if f <= 0 else fret_y(f - 1) + 0.72 * (fret_y(f) - fret_y(f - 1))
 
-              chosen_audio = None
-              if chosen_json:
-                  song_folder = os.path.dirname(chosen_json)
-                  in_folder = [a for a in audio_files if os.path.dirname(a) == song_folder]
-                  chosen_audio = in_folder[0] if in_folder else (audio_files[0] if audio_files else None)
-              elif audio_files:
-                  chosen_audio = audio_files[0]
+          def string_x(s_idx, y_pos):
+              t = max(0.0, min(1.0, abs(y_pos) / SCALE_LEN))
+              half_w = ((NUT_W * 0.86) * 0.5) * (1.0 - t) + (BRIDGE_W * 0.5) * t
+              return ((s_idx / 5.0) * 2.0 - 1.0) * half_w
 
-              folder_name = os.path.basename(os.path.dirname(chosen_json)) if chosen_json else (kw or "STRAYD_Song")
-              safe_name = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in folder_name)
-              print("STRAYD_JSON:", chosen_json)
-              print("STRAYD_AUDIO:", chosen_audio)
-              print("STRAYD_SONG_TAG:", safe_name)
-              return chosen_json, chosen_audio, safe_name
-
-          def extract_events(node, out):
+          def collect_notes(node, out):
               if isinstance(node, list):
                   for item in node:
-                      extract_events(item, out)
+                      collect_notes(item, out)
               elif isinstance(node, dict):
                   t_key = next((k for k in ("time", "sec", "start", "t", "timestamp") if k in node), None)
                   if t_key is not None and ("fret" in node or "note" in node or "midi" in node):
@@ -132,162 +100,91 @@ jobs:
                           out.append((t, max(0, min(5, s_idx)), max(0, fret)))
                       except Exception:
                           pass
-                  for val in node.values():
-                      if isinstance(val, (list, dict)):
-                          extract_events(val, out)
+                  for v in node.values():
+                      if isinstance(v, (list, dict)):
+                          collect_notes(v, out)
 
-          def load_events(json_path):
-              if not json_path or not os.path.isfile(json_path):
-                  raise RuntimeError(f"No song JSON found under {CONFIG['tab_dir']} matching keyword '{CONFIG['song_keyword']}'")
-              with open(json_path, "r", encoding="utf-8") as f:
+          def load_notes_json():
+              notes_path = os.path.join("tab", SONG_FOLDER, "notes.json")
+              if not os.path.isfile(notes_path):
+                  raise FileNotFoundError(f"Missing notes.json at {notes_path}")
+              with open(notes_path, "r", encoding="utf-8") as f:
                   data = json.load(f)
               events = []
-              extract_events(data, events)
+              collect_notes(data, events)
               if not events:
-                  raise RuntimeError(f"JSON file {json_path} had zero recognizable note events")
+                  raise ValueError(f"No note events found in {notes_path}")
               events.sort(key=lambda x: x[0])
-              print("STRAYD_NOTE_COUNT:", len(events))
+              print(f"LOADED {len(events)} NOTES FROM {notes_path}")
               return events
 
-          def fret_y(f):
-              return 0.0 if f <= 0 else -SCALE_LENGTH * (1.0 - (2.0 ** (-f / 12.0)))
-
-          def fret_mid_y(f):
-              return 0.012 if f <= 0 else fret_y(f - 1) + 0.72 * (fret_y(f) - fret_y(f - 1))
-
-          def string_x(s_idx, y_pos):
-              t = max(0.0, min(1.0, abs(y_pos) / SCALE_LENGTH))
-              half_w = ((NUT_WIDTH * 0.86) * 0.5) * (1.0 - t) + (BRIDGE_SPACING * 0.5) * t
-              return ((s_idx / 5.0) * 2.0 - 1.0) * half_w
-
-          def make_mat(name, col):
-              m = bpy.data.materials.new(name=name)
-              m.use_nodes = True
-              bsdf = m.node_tree.nodes.get("Principled BSDF")
-              if bsdf and "Base Color" in bsdf.inputs:
-                  bsdf.inputs["Base Color"].default_value = (*col, 1.0)
-              return m
-
-          def build_jointed_finger(name, rad, length, mat_skin, right_hand=False):
-              root = bpy.data.objects.new(name, None)
-              bpy.context.scene.collection.objects.link(root)
-
-              seg_ratios = [0.44, 0.32, 0.24]
+          def make_finger(name, rad, length, right_hand=False):
+              parent = bpy.data.objects.new(name, None)
+              bpy.context.scene.collection.objects.link(parent)
+              sign = -1.0 if not right_hand else 1.0
+              ratios = [0.44, 0.32, 0.24]
               bends = [math.radians(34), math.radians(26), math.radians(16)]
-              dir_sign = -1.0 if not right_hand else 1.0
-              offset_x = 0.0
-              offset_z = 0.024
-
-              for idx, (ratio, bend) in enumerate(zip(seg_ratios, bends)):
-                  seg_len = length * ratio
-                  r_seg = rad * (1.0 - idx * 0.14)
-                  bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=r_seg, depth=seg_len)
+              ox, oz = 0.0, 0.022
+              for i, (r_len, bend) in enumerate(zip(ratios, bends)):
+                  seg_len = length * r_len
+                  bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=rad * (1.0 - i * 0.14), depth=seg_len)
                   seg = bpy.context.active_object
-                  seg.name = f"{name}_Seg{idx+1}"
-                  seg.parent = root
-                  seg.rotation_euler = (0.0, dir_sign * (math.radians(90) - bend), 0.0)
-                  offset_x += dir_sign * (seg_len * 0.45)
-                  offset_z -= seg_len * 0.22
-                  seg.location = (offset_x, 0.0, max(0.004, offset_z))
-                  seg.data.materials.append(mat_skin)
-
-                  if idx < 2:
-                      bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=10, radius=r_seg * 1.02)
-                      knuckle = bpy.context.active_object
-                      knuckle.name = f"{name}_Joint{idx+1}"
-                      knuckle.parent = root
-                      knuckle.location = (offset_x + dir_sign * (seg_len * 0.45), 0.0, max(0.004, offset_z - seg_len * 0.12))
-                      knuckle.data.materials.append(mat_skin)
-
+                  seg.parent = parent
+                  seg.rotation_euler = (0.0, sign * (math.radians(90) - bend), 0.0)
+                  ox += sign * (seg_len * 0.45)
+                  oz -= seg_len * 0.20
+                  seg.location = (ox, 0.0, max(0.004, oz))
               bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=rad * 0.78)
               tip = bpy.context.active_object
-              tip.name = f"{name}_Tip"
-              tip.parent = root
+              tip.parent = parent
               tip.location = (0.0, 0.0, 0.003)
-              tip.data.materials.append(mat_skin)
-              return root
+              return parent
 
-          def build_guitar_and_hands():
+          def main():
+              events = load_notes_json()
               bpy.ops.wm.read_factory_settings(use_empty=True)
               scene = bpy.context.scene
 
-              m_wood = make_mat("Rosewood", (0.13, 0.05, 0.025))
-              m_top = make_mat("SpruceTop", (0.76, 0.51, 0.23))
-              m_metal = make_mat("StringsAndFrets", (0.86, 0.85, 0.82))
-              m_skin = make_mat("HandSkin", (0.72, 0.49, 0.37))
-
-              fb_len = abs(fret_y(NUM_FRETS)) + 0.015
+              fb_len = abs(fret_y(FRETS)) + 0.015
               bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, -fb_len * 0.5, -0.003))
               fb = bpy.context.active_object
-              fb.name = "Fretboard"
-              fb.scale = (NUT_WIDTH * 1.18, fb_len, 0.006)
-              fb.data.materials.append(m_wood)
+              fb.scale = (NUT_W * 1.18, fb_len, 0.006)
 
-              bpy.ops.mesh.primitive_cylinder_add(vertices=42, radius=0.195, depth=0.09, location=(0.0, -0.58, -0.052))
+              bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=0.195, depth=0.09, location=(0.0, -0.58, -0.052))
               body = bpy.context.active_object
-              body.name = "AcousticBody"
               body.scale = (1.02, 1.18, 1.0)
-              body.data.materials.append(m_top)
 
-              for f in range(1, NUM_FRETS + 1):
+              for f in range(1, FRETS + 1):
                   fy = fret_y(f)
-                  bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.0007, depth=NUT_WIDTH * 1.1, location=(0.0, fy, 0.0005))
-                  w = bpy.context.active_object
-                  w.rotation_euler = (0, math.radians(90), 0)
-                  w.data.materials.append(m_metal)
+                  bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.0007, depth=NUT_W * 1.1, location=(0.0, fy, 0.0005))
+                  bpy.context.active_object.rotation_euler = (0, math.radians(90), 0)
 
-              strings = []
               for idx in range(6):
-                  x_n, x_b = string_x(idx, 0.0), string_x(idx, -SCALE_LENGTH)
+                  x_n, x_b = string_x(idx, 0.0), string_x(idx, -SCALE_LEN)
                   bpy.ops.mesh.primitive_cylinder_add(
-                      vertices=10, radius=STRING_RADII[idx], depth=SCALE_LENGTH + 0.02,
-                      location=(0.5 * (x_n + x_b), -SCALE_LENGTH * 0.5, 0.0026)
+                      vertices=10, radius=STRING_RADII[idx], depth=SCALE_LEN + 0.02,
+                      location=(0.5 * (x_n + x_b), -SCALE_LEN * 0.5, 0.0026)
                   )
-                  s = bpy.context.active_object
-                  s.name = f"String_{STRING_NAMES[idx]}"
-                  s.rotation_euler = (math.radians(90), 0, 0)
-                  s.data.materials.append(m_metal)
-                  strings.append(s)
+                  bpy.context.active_object.rotation_euler = (math.radians(90), 0, 0)
 
               left_fingers = {
-                  fid: build_jointed_finger(f"LeftHand_Finger_{fid}", rad, ln, m_skin, right_hand=False)
+                  fid: make_finger(f"Left_{fid}", rad, ln, False)
                   for fid, rad, ln in [(1, 0.0072, 0.068), (2, 0.0076, 0.074), (3, 0.0071, 0.069), (4, 0.0062, 0.056)]
               }
-              for fid, rig in left_fingers.items():
-                  rig.location = (-0.012, fret_mid_y(3) - (fid - 1) * 0.018, 0.012)
-
               right_fingers = {
-                  tag: build_jointed_finger(f"RightHand_Finger_{tag}", rad, ln, m_skin, right_hand=True)
+                  tag: make_finger(f"Right_{tag}", rad, ln, True)
                   for tag, rad, ln in [("p", 0.0085, 0.055), ("i", 0.0072, 0.068), ("m", 0.0075, 0.072), ("a", 0.0070, 0.066)]
               }
-              for idx, tag in enumerate(["p", "i", "m", "a"]):
-                  right_fingers[tag].location = (string_x([0, 3, 4, 5][idx], -0.505), -0.495 - idx * 0.011, 0.012)
 
-              bpy.ops.object.light_add(type="SUN", location=(0.4, -0.4, 1.2))
-              bpy.context.active_object.data.energy = 3.0
-
-              bpy.ops.object.camera_add(location=(0.14, -0.68, 0.25))
-              cam = bpy.context.active_object
-              cam.rotation_euler = (math.radians(58), math.radians(4), math.radians(22))
-              scene.camera = cam
-
-              return scene, strings, left_fingers, right_fingers
-
-          def render_clip():
-              json_path, audio_path, song_tag = discover_song_files()
-              events = load_events(json_path)
-              scene, strings, left_fingers, right_fingers = build_guitar_and_hands()
-
-              fps = CONFIG["fps"]
-              scene.render.fps = fps
-              start_f = max(1, int(round(CONFIG["clip_start_sec"] * fps)))
-              end_f = max(start_f + 1, int(round((CONFIG["clip_start_sec"] + CONFIG["clip_duration_sec"]) * fps)))
+              scene.render.fps = FPS
+              start_f = max(1, int(round(CLIP_START * FPS)))
+              end_f = max(start_f + 1, int(round((CLIP_START + CLIP_DURATION) * FPS)))
               scene.frame_start = start_f
               scene.frame_end = end_f
 
               for idx, (t_sec, s_idx, fret) in enumerate(events):
-                  fr = max(1, int(round(t_sec * fps)))
-                  if fr < start_f - 24 or fr > end_f + 24:
+                  fr = max(1, int(round(t_sec * FPS)))
+                  if fr < start_f - FPS or fr > end_f + FPS:
                       continue
                   if fret > 0:
                       fid = 1 + (idx % 4)
@@ -311,46 +208,39 @@ jobs:
                   rf.location = (px, -0.505, 0.011)
                   rf.keyframe_insert(data_path="location", frame=fr + 4)
 
-              if audio_path and os.path.isfile(audio_path):
-                  try:
-                      if not scene.sequence_editor:
-                          scene.sequence_editor_create()
-                      scene.sequence_editor.sequences.new_sound(
-                          name="StraydAudio", filepath=audio_path, channel=1, frame_start=1
-                      )
-                  except Exception as exc:
-                      print("STRAYD_AUDIO_WARN:", exc)
+              bpy.ops.object.light_add(type="SUN", location=(0.4, -0.4, 1.2))
+              bpy.context.active_object.data.energy = 3.0
 
-              try:
-                  scene.render.engine = CONFIG["render_engine"]
-              except Exception:
-                  scene.render.engine = "BLENDER_WORKBENCH"
+              bpy.ops.object.camera_add(location=(0.14, -0.68, 0.25))
+              cam = bpy.context.active_object
+              cam.rotation_euler = (math.radians(58), math.radians(4), math.radians(22))
+              scene.camera = cam
 
-              scene.render.resolution_x = CONFIG["res_x"]
-              scene.render.resolution_y = CONFIG["res_y"]
+              scene.render.engine = "BLENDER_WORKBENCH"
+              scene.render.resolution_x = RES_X
+              scene.render.resolution_y = RES_Y
               scene.render.resolution_percentage = 100
 
-              out_mp4 = os.path.abspath(f"render_out/STRAYD_{song_tag}_clip.mp4")
+              safe_folder = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in SONG_FOLDER)
+              out_mp4 = os.path.abspath(f"render_out/STRAYD_{safe_folder}.mp4")
               scene.render.filepath = out_mp4
               scene.render.image_settings.file_format = "FFMPEG"
               scene.render.ffmpeg.format = "MPEG4"
               scene.render.ffmpeg.codec = "H264"
               scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
-              scene.render.ffmpeg.audio_codec = "AAC"
-              scene.render.ffmpeg.audio_bitrate = 192
 
               bpy.ops.render.render(animation=True)
-              print("STRAYD_RENDER_OUTPUT:", out_mp4)
+              print(f"RENDERED_MP4: {out_mp4}")
 
           if __name__ == "__main__":
-              render_clip()
+              main()
           EOF
 
-          xvfb-run -a blender -b -P /tmp/strayd_3d_render.py
+          xvfb-run -a blender -b -P /tmp/render_guitar.py
           find . -maxdepth 3 -name "*.mp4" -not -path "./render_out/*" -exec mv -v {} render_out/ \; 2>/dev/null || true
           ls -lh render_out
 
-      - name: Upload rendered 3D MP4
+      - name: Upload rendered MP4
         uses: actions/upload-artifact@v7
         with:
           name: strayd-3d-guitar-clip
