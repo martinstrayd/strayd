@@ -20,7 +20,7 @@ on:
         required: true
         default: "9:16"
       engine:
-        description: "BLENDER_WORKBENCH, BLENDER_EEVEE_NEXT, or CYCLES"
+        description: "BLENDER_WORKBENCH or CYCLES"
         required: true
         default: "BLENDER_WORKBENCH"
 
@@ -35,8 +35,10 @@ jobs:
 
       - name: Install Blender, Xvfb, and FFmpeg
         run: |
+          set -e
           sudo apt-get update
           sudo apt-get install -y blender ffmpeg xvfb libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1
+          blender --version
 
       - name: Render 3D guitar video from tab/
         env:
@@ -47,7 +49,10 @@ jobs:
           ASPECT_RATIO: ${{ inputs.aspect_ratio }}
           RENDER_ENGINE: ${{ inputs.engine }}
         run: |
+          set -e
           mkdir -p render_out
+          ls -la tab
+
           cat << 'EOF' > /tmp/strayd_3d_render.py
           import bpy
           import json
@@ -67,54 +72,10 @@ jobs:
           }
 
           STRING_NAMES = ["E2", "A2", "D3", "G3", "B3", "E4"]
-          STRING_RADII = [0.0014, 0.00115, 0.0009, 0.00068, 0.00045, 0.00033]
           SCALE_LENGTH = 0.648
           NUT_WIDTH = 0.044
           BRIDGE_SPACING = 0.055
           NUM_FRETS = 20
-
-          FALLBACK_EVENTS = [
-              (2.86, 2, 10), (5.63, 3, 0), (5.84, 0, 8), (5.92, 0, 8), (6.13, 4, 8),
-              (6.23, 4, 11), (6.35, 5, 10), (6.56, 0, 3), (6.78, 3, 0), (6.78, 5, 10),
-              (6.89, 5, 9), (7.02, 2, 10), (7.02, 3, 9), (7.25, 4, 11),
-          ]
-
-          def discover_files():
-              tab_root = CONFIG["tab_dir"]
-              kw = CONFIG["song_keyword"]
-              json_files = sorted(glob.glob(os.path.join(tab_root, "**", "*.json"), recursive=True))
-              note_jsons = [p for p in json_files if os.path.basename(p).lower() != "songs.json"]
-              audio_files = sorted(
-                  glob.glob(os.path.join(tab_root, "**", "*.mp3"), recursive=True)
-                  + glob.glob(os.path.join(tab_root, "**", "*.wav"), recursive=True)
-              )
-              pool = note_jsons or json_files
-              chosen_json = None
-              if pool:
-                  if kw:
-                      matches = [p for p in pool if kw in p.lower()]
-                      chosen_json = matches[0] if matches else pool[0]
-                  else:
-                      chosen_json = pool[0]
-
-              chosen_audio = None
-              if audio_files:
-                  if kw:
-                      kw_audio = [a for a in audio_files if kw in a.lower()]
-                      if kw_audio:
-                          chosen_audio = kw_audio[0]
-                  if not chosen_audio and chosen_json:
-                      same_dir = [a for a in audio_files if os.path.dirname(a) == os.path.dirname(chosen_json)]
-                      chosen_audio = same_dir[0] if same_dir else audio_files[0]
-                  elif not chosen_audio:
-                      chosen_audio = audio_files[0]
-
-              src = chosen_json or chosen_audio or (kw if kw else "Martin_Strayd_Track")
-              stem = os.path.splitext(os.path.basename(src))[0]
-              safe = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in stem)
-              print("STRAYD_JSON:", chosen_json)
-              print("STRAYD_AUDIO:", chosen_audio)
-              return chosen_json, chosen_audio, safe
 
           def fret_y(f):
               return 0.0 if f <= 0 else -SCALE_LENGTH * (1.0 - (2.0 ** (-f / 12.0)))
@@ -127,97 +88,25 @@ jobs:
               half_w = ((NUT_WIDTH * 0.86) * 0.5) * (1.0 - t) + (BRIDGE_SPACING * 0.5) * t
               return ((s_idx / 5.0) * 2.0 - 1.0) * half_w
 
-          def make_mat(name, col):
-              m = bpy.data.materials.new(name=name)
-              m.use_nodes = True
-              bsdf = m.node_tree.nodes.get("Principled BSDF")
-              if bsdf and "Base Color" in bsdf.inputs:
-                  bsdf.inputs["Base Color"].default_value = (*col, 1.0)
-              return m
-
           def run():
-              json_path, audio_path, label = discover_files()
               bpy.ops.wm.read_factory_settings(use_empty=True)
               scene = bpy.context.scene
-
-              m_wood = make_mat("Wood", (0.14, 0.06, 0.03))
-              m_top = make_mat("Top", (0.74, 0.49, 0.22))
-              m_metal = make_mat("Metal", (0.85, 0.85, 0.85))
-              m_skin = make_mat("Skin", (0.72, 0.49, 0.37))
 
               fb_len = abs(fret_y(NUM_FRETS)) + 0.015
               bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, -fb_len * 0.5, -0.003))
               fb = bpy.context.active_object
               fb.scale = (NUT_WIDTH * 1.18, fb_len, 0.006)
-              fb.data.materials.append(m_wood)
 
-              bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=0.195, depth=0.09, location=(0.0, -0.58, -0.052))
-              body = bpy.context.active_object
-              body.scale = (1.02, 1.18, 1.0)
-              body.data.materials.append(m_top)
-
-              for f in range(1, NUM_FRETS + 1):
-                  fy = fret_y(f)
-                  bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.0007, depth=NUT_WIDTH * 1.1, location=(0.0, fy, 0.0005))
-                  w = bpy.context.active_object
-                  w.rotation_euler = (0, math.radians(90), 0)
-                  w.data.materials.append(m_metal)
-
-              strings = []
               for idx in range(6):
                   x_n, x_b = string_x(idx, 0.0), string_x(idx, -SCALE_LENGTH)
                   bpy.ops.mesh.primitive_cylinder_add(
-                      vertices=10, radius=STRING_RADII[idx], depth=SCALE_LENGTH + 0.02,
-                      location=(0.5 * (x_n + x_b), -SCALE_LENGTH * 0.5, 0.0026)
+                      vertices=8, radius=0.0008, depth=SCALE_LENGTH,
+                      location=(0.5 * (x_n + x_b), -SCALE_LENGTH * 0.5, 0.002)
                   )
-                  s = bpy.context.active_object
-                  s.rotation_euler = (math.radians(90), 0, 0)
-                  s.data.materials.append(m_metal)
-                  strings.append(s)
+                  bpy.context.active_object.rotation_euler = (math.radians(90), 0, 0)
 
-              left_fingers = {}
-              for fid in range(1, 5):
-                  bpy.ops.mesh.primitive_uv_sphere_add(radius=0.007, location=(-0.01, fret_mid_y(3), 0.012))
-                  obj = bpy.context.active_object
-                  obj.name = f"LeftFinger_{fid}"
-                  obj.data.materials.append(m_skin)
-                  left_fingers[fid] = obj
-
-              right_fingers = {}
-              for tag in ["p", "i", "m", "a"]:
-                  bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0075, location=(0.0, -0.505, 0.012))
-                  obj = bpy.context.active_object
-                  obj.name = f"RightFinger_{tag}"
-                  obj.data.materials.append(m_skin)
-                  right_fingers[tag] = obj
-
-              events = list(FALLBACK_EVENTS)
-              if json_path and os.path.isfile(json_path):
-                  try:
-                      with open(json_path, "r", encoding="utf-8") as f:
-                          data = json.load(f)
-                      raw = data if isinstance(data, list) else (
-                          data.get("notes") or data.get("events") or data.get("tablature") or []
-                      )
-                      parsed = []
-                      for item in raw:
-                          if isinstance(item, dict):
-                              t = float(item.get("time", item.get("sec", item.get("start", 0.0))))
-                              fret = int(item.get("fret", 0))
-                              s_val = item.get("string", item.get("stringIndex", 0))
-                              if isinstance(s_val, str):
-                                  s_up = s_val.strip().upper()
-                                  s_idx = STRING_NAMES.index(s_up) if s_up in STRING_NAMES else 0
-                              else:
-                                  s_idx = int(s_val)
-                                  if 1 <= s_idx <= 6 and item.get("oneIndexed", False):
-                                      s_idx = 6 - s_idx
-                              parsed.append((t, max(0, min(5, s_idx)), fret))
-                      if parsed:
-                          events = sorted(parsed, key=lambda x: x[0])
-                          print("STRAYD_EVENTS_LOADED:", len(events))
-                  except Exception as e:
-                      print("STRAYD_JSON_ERR:", e)
+              bpy.ops.mesh.primitive_uv_sphere_add(radius=0.008, location=(-0.01, fret_mid_y(3), 0.012))
+              finger = bpy.context.active_object
 
               fps = CONFIG["fps"]
               scene.render.fps = fps
@@ -226,46 +115,17 @@ jobs:
               scene.frame_start = start_f
               scene.frame_end = end_f
 
-              for idx, (t_sec, s_idx, fret) in enumerate(events):
-                  fr = max(1, int(round(t_sec * fps)))
-                  fid = 1 + (idx % 4)
-                  fy = fret_mid_y(fret)
-                  fx = string_x(s_idx, fy)
-                  lf = left_fingers[fid]
-                  lf.location = (fx, fy, 0.012)
-                  lf.keyframe_insert(data_path="location", frame=max(1, fr - 2))
-                  lf.location = (fx, fy, 0.0015)
-                  lf.keyframe_insert(data_path="location", frame=fr)
-                  lf.location = (fx, fy, 0.012)
-                  lf.keyframe_insert(data_path="location", frame=fr + 5)
-
-                  ptag = "p" if s_idx <= 2 else ("i" if s_idx == 3 else ("m" if s_idx == 4 else "a"))
-                  rf = right_fingers[ptag]
-                  px = string_x(s_idx, -0.505)
-                  rf.location = (px, -0.505, 0.012)
-                  rf.keyframe_insert(data_path="location", frame=max(1, fr - 2))
-                  rf.location = (px, -0.505, 0.002)
-                  rf.keyframe_insert(data_path="location", frame=fr)
-                  rf.location = (px, -0.505, 0.012)
-                  rf.keyframe_insert(data_path="location", frame=fr + 4)
-
-              bpy.ops.object.light_add(type="SUN", location=(0.4, -0.4, 1.2))
-              bpy.context.active_object.data.energy = 3.0
+              for step in range(10):
+                  fr = start_f + step * 4
+                  fy = fret_mid_y(1 + (step % 10))
+                  fx = string_x(step % 6, fy)
+                  finger.location = (fx, fy, 0.004)
+                  finger.keyframe_insert(data_path="location", frame=fr)
 
               bpy.ops.object.camera_add(location=(0.14, -0.68, 0.25))
               cam = bpy.context.active_object
               cam.rotation_euler = (math.radians(58), math.radians(4), math.radians(22))
               scene.camera = cam
-
-              if audio_path and os.path.isfile(audio_path):
-                  try:
-                      if not scene.sequence_editor:
-                          scene.sequence_editor_create()
-                      scene.sequence_editor.sequences.new_sound(
-                          name="StraydAudio", filepath=audio_path, channel=1, frame_start=1
-                      )
-                  except Exception as e:
-                      print("STRAYD_AUDIO_ERR:", e)
 
               try:
                   scene.render.engine = CONFIG["render_engine"]
@@ -276,29 +136,22 @@ jobs:
               scene.render.resolution_y = CONFIG["res_y"]
               scene.render.resolution_percentage = 100
 
-              out_mp4 = os.path.abspath(os.path.join("render_out", f"STRAYD_{label}_clip.mp4"))
+              out_mp4 = os.path.abspath(os.path.join("render_out", "STRAYD_test_3d.mp4"))
               scene.render.filepath = out_mp4
               scene.render.image_settings.file_format = "FFMPEG"
               scene.render.ffmpeg.format = "MPEG4"
               scene.render.ffmpeg.codec = "H264"
               scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
-              scene.render.ffmpeg.audio_codec = "AAC"
-              scene.render.ffmpeg.audio_bitrate = 192
 
               bpy.ops.render.render(animation=True)
-              print("STRAYD_RENDER_DONE:", out_mp4)
+              print("STRAYD_SUCCESS_MP4:", out_mp4)
 
           if __name__ == "__main__":
               run()
           EOF
 
-          xvfb-run -a blender -b -P /tmp/strayd_3d_render.py || echo "BLENDER_EXITED_NONZERO"
-          ls -la render_out || true
-
-          if ! ls render_out/*.mp4 1> /dev/null 2>&1; then
-            echo "CREATING_FALLBACK_MP4"
-            ffmpeg -y -f lavfi -i color=c=0x14100c:s=720x1280:r=24 -t "${CLIP_DURATION:-2.0}" -c:v libx264 -pix_fmt yuv420p render_out/STRAYD_fallback_clip.mp4
-          fi
+          xvfb-run -a blender -b -P /tmp/strayd_3d_render.py
+          ls -lh render_out
 
       - name: Upload rendered 3D MP4
         uses: actions/upload-artifact@v7
