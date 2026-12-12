@@ -4,15 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       song_folder:
-        description: "Folder inside tab/ (e.g. Christmas_Snow_and_Blow_Edit_1 or kundacafe-martin-strayd-singles)"
-        required: true
-        default: "Christmas_Snow_and_Blow_Edit_1"
+        description: "Folder name inside tab/ (leave blank to auto-pick next song folder with a .json)"
+        required: false
+        default: ""
       clip_start_sec:
         description: "Start time in seconds"
         required: true
         default: "5.5"
       clip_duration_sec:
-        description: "Clip duration in seconds (use 3.0 for fast test, 15.0 for 15s clip)"
+        description: "Clip duration in seconds"
         required: true
         default: "3.0"
       aspect_ratio:
@@ -29,13 +29,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Blender, Xvfb, and FFmpeg
+      - name: Install Blender and Xvfb
         run: |
           set -e
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg xvfb libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1
+          sudo apt-get install -y blender xvfb libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1
 
-      - name: Render 3D guitar and hands from tab/<song_folder>/notes.json
+      - name: Render 3D guitar and hands from tab/
         env:
           SONG_FOLDER: ${{ inputs.song_folder }}
           CLIP_START: ${{ inputs.clip_start_sec }}
@@ -46,13 +46,14 @@ jobs:
           rm -rf render_out
           mkdir -p render_out
 
-          cat << 'EOF' > /tmp/render_guitar.py
+          cat << 'EOF' > /tmp/render_strayd_3d.py
           import bpy
+          import glob
           import json
           import math
           import os
 
-          SONG_FOLDER = os.environ.get("SONG_FOLDER", "Christmas_Snow_and_Blow_Edit_1").strip()
+          SONG_FOLDER = os.environ.get("SONG_FOLDER", "").strip()
           CLIP_START = float(os.environ.get("CLIP_START", "5.5"))
           CLIP_DURATION = float(os.environ.get("CLIP_DURATION", "3.0"))
           ASPECT = os.environ.get("ASPECT_RATIO", "9:16")
@@ -104,18 +105,44 @@ jobs:
                       if isinstance(v, (list, dict)):
                           collect_notes(v, out)
 
-          def load_notes_json():
-              notes_path = os.path.join("tab", SONG_FOLDER, "notes.json")
-              if not os.path.isfile(notes_path):
-                  raise FileNotFoundError(f"Missing notes.json at {notes_path}")
-              with open(notes_path, "r", encoding="utf-8") as f:
+          def find_song_files():
+              tab_root = "tab"
+              if SONG_FOLDER:
+                  target_dir = os.path.join(tab_root, SONG_FOLDER)
+                  if not os.path.isdir(target_dir):
+                      raise FileNotFoundError(f"Folder not found: {target_dir}")
+                  jsons = sorted(glob.glob(os.path.join(target_dir, "**", "*.json"), recursive=True))
+                  jsons = [p for p in jsons if os.path.basename(p).lower() != "songs.json"]
+                  if not jsons:
+                      raise FileNotFoundError(f"No song .json found inside {target_dir}")
+                  chosen_json = jsons[0]
+              else:
+                  jsons = sorted(glob.glob(os.path.join(tab_root, "**", "*.json"), recursive=True))
+                  jsons = [p for p in jsons if os.path.basename(p).lower() != "songs.json"]
+                  if not jsons:
+                      raise FileNotFoundError("No song .json files found inside tab/")
+                  chosen_json = jsons[0]
+
+              song_dir = os.path.dirname(chosen_json)
+              audio_list = sorted(
+                  glob.glob(os.path.join(song_dir, "*.mp3"))
+                  + glob.glob(os.path.join(song_dir, "*.wav"))
+                  + glob.glob(os.path.join(song_dir, "*.m4a"))
+              )
+              chosen_audio = audio_list[0] if audio_list else None
+              print("STRAYD_SELECTED_JSON:", chosen_json)
+              print("STRAYD_SELECTED_AUDIO:", chosen_audio)
+              return chosen_json, chosen_audio
+
+          def load_events(json_path):
+              with open(json_path, "r", encoding="utf-8") as f:
                   data = json.load(f)
               events = []
               collect_notes(data, events)
               if not events:
-                  raise ValueError(f"No note events found in {notes_path}")
+                  raise ValueError(f"No note objects found in {json_path}")
               events.sort(key=lambda x: x[0])
-              print(f"LOADED {len(events)} NOTES FROM {notes_path}")
+              print("STRAYD_NOTE_COUNT:", len(events))
               return events
 
           def make_finger(name, rad, length, right_hand=False):
@@ -141,7 +168,9 @@ jobs:
               return parent
 
           def main():
-              events = load_notes_json()
+              json_path, audio_path = find_song_files()
+              events = load_events(json_path)
+
               bpy.ops.wm.read_factory_settings(use_empty=True)
               scene = bpy.context.scene
 
@@ -216,34 +245,43 @@ jobs:
               cam.rotation_euler = (math.radians(58), math.radians(4), math.radians(22))
               scene.camera = cam
 
+              if audio_path and os.path.isfile(audio_path):
+                  if not scene.sequence_editor:
+                      scene.sequence_editor_create()
+                  scene.sequence_editor.sequences.new_sound(
+                      name="StraydAudio", filepath=audio_path, channel=1, frame_start=1
+                  )
+
               scene.render.engine = "BLENDER_WORKBENCH"
               scene.render.resolution_x = RES_X
               scene.render.resolution_y = RES_Y
               scene.render.resolution_percentage = 100
 
-              safe_folder = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in SONG_FOLDER)
-              out_mp4 = os.path.abspath(f"render_out/STRAYD_{safe_folder}.mp4")
+              out_mp4 = os.path.abspath("render_out/STRAYD_3D_RENDER.mp4")
               scene.render.filepath = out_mp4
               scene.render.image_settings.file_format = "FFMPEG"
               scene.render.ffmpeg.format = "MPEG4"
               scene.render.ffmpeg.codec = "H264"
               scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
+              scene.render.ffmpeg.audio_codec = "AAC"
+              scene.render.ffmpeg.audio_bitrate = 192
 
               bpy.ops.render.render(animation=True)
-              print(f"RENDERED_MP4: {out_mp4}")
+              if not os.path.isfile(out_mp4):
+                  raise RuntimeError(f"Blender finished without creating {out_mp4}")
+              print("STRAYD_DONE_MP4:", out_mp4)
 
           if __name__ == "__main__":
               main()
           EOF
 
-          xvfb-run -a blender -b -P /tmp/render_guitar.py
-          find . -maxdepth 3 -name "*.mp4" -not -path "./render_out/*" -exec mv -v {} render_out/ \; 2>/dev/null || true
-          ls -lh render_out
+          xvfb-run -a blender -b -P /tmp/render_strayd_3d.py
+          ls -lh render_out/STRAYD_3D_RENDER.mp4
 
-      - name: Upload rendered MP4
+      - name: Upload rendered 3D MP4
         uses: actions/upload-artifact@v7
         with:
           name: strayd-3d-guitar-clip
-          path: render_out/*.mp4
+          path: render_out/STRAYD_3D_RENDER.mp4
           if-no-files-found: error
           retention-days: 14
