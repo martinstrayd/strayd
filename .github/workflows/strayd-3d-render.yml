@@ -1,10 +1,10 @@
-name: STRAYD Fast Tab & Fretboard Video
+name: STRAYD Realistic Guitar Stage Tab Visualizer
 
 on:
   workflow_dispatch:
     inputs:
       song_folder:
-        description: "Folder inside tab/ (leave blank to auto-pick first song folder with a .json)"
+        description: "Folder inside tab/ (leave blank to auto-pick next song folder with a .json)"
         required: false
         default: ""
       clip_start_sec:
@@ -16,16 +16,16 @@ on:
         required: true
         default: "15.0"
       aspect_ratio:
-        description: "9:16 (mobile/Shorts/Reels) or 16:9 (PC/widescreen)"
+        description: "9:16 (mobile) or 16:9 (PC)"
         required: true
         default: "9:16"
-      audio_mode:
-        description: "synth (pluck notes from JSON) or folder_audio (use mp3/wav/m4a in folder)"
+      audio_source:
+        description: "auto (use song folder audio/mp4 if present, else synth+placeholder) | folder_mp4 | folder_audio | synth | silent_placeholder"
         required: true
-        default: "synth"
+        default: "auto"
 
 jobs:
-  render-tab-video:
+  render-stage-tab-video:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -39,32 +39,33 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg python3-pil python3-numpy
 
-      - name: Render fretboard, musical notes, tab, and audio from notes.json
+      - name: Render realistic guitar stage visualizer from notes.json
         env:
           SONG_FOLDER: ${{ inputs.song_folder }}
           CLIP_START: ${{ inputs.clip_start_sec }}
           CLIP_DURATION: ${{ inputs.clip_duration_sec }}
           ASPECT_RATIO: ${{ inputs.aspect_ratio }}
-          AUDIO_MODE: ${{ inputs.audio_mode }}
+          AUDIO_SOURCE: ${{ inputs.audio_source }}
         run: |
           set -e
           rm -rf render_out
           mkdir -p render_out
 
-          cat << 'EOF' > /tmp/render_tab_video.py
+          cat << 'EOF' > /tmp/realistic_guitar_stage_tab_visualizer.py
           import glob
           import json
+          import math
           import os
           import subprocess
           import wave
           import numpy as np
-          from PIL import Image, ImageDraw, ImageFont
+          from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
           SONG_FOLDER = os.environ.get("SONG_FOLDER", "").strip()
           CLIP_START = float(os.environ.get("CLIP_START", "0.0"))
           CLIP_DURATION = float(os.environ.get("CLIP_DURATION", "15.0"))
           ASPECT = os.environ.get("ASPECT_RATIO", "9:16").strip()
-          AUDIO_MODE = os.environ.get("AUDIO_MODE", "synth").strip().lower()
+          AUDIO_SOURCE = os.environ.get("AUDIO_SOURCE", "auto").strip().lower()
 
           FPS = 30
           SAMPLE_RATE = 44100
@@ -86,9 +87,7 @@ jobs:
 
           def midi_to_note_name(midi_val):
               m = int(round(float(midi_val)))
-              octave = (m // 12) - 1
-              name = NOTE_NAMES[m % 12]
-              return f"{name}{octave}"
+              return f"{NOTE_NAMES[m % 12]}{(m // 12) - 1}"
 
           def load_font(size, bold=False):
               candidates = [
@@ -100,12 +99,12 @@ jobs:
                       return ImageFont.truetype(path, size=size)
               return ImageFont.load_default()
 
-          FONT_TITLE = load_font(44 if not IS_LANDSCAPE else 38, bold=True)
-          FONT_SUB = load_font(26 if not IS_LANDSCAPE else 22, bold=False)
-          FONT_FRET = load_font(25 if not IS_LANDSCAPE else 21, bold=True)
-          FONT_NOTE = load_font(28 if not IS_LANDSCAPE else 23, bold=True)
-          FONT_MUSICAL = load_font(22 if not IS_LANDSCAPE else 19, bold=True)
-          FONT_BADGE = load_font(32 if not IS_LANDSCAPE else 26, bold=True)
+          FONT_TITLE = load_font(42 if not IS_LANDSCAPE else 36, bold=True)
+          FONT_SUB = load_font(24 if not IS_LANDSCAPE else 20, bold=False)
+          FONT_FRET = load_font(23 if not IS_LANDSCAPE else 19, bold=True)
+          FONT_NOTE = load_font(26 if not IS_LANDSCAPE else 21, bold=True)
+          FONT_MUSICAL = load_font(20 if not IS_LANDSCAPE else 17, bold=True)
+          FONT_BADGE = load_font(28 if not IS_LANDSCAPE else 23, bold=True)
 
           def find_song_files():
               tab_root = "tab"
@@ -123,16 +122,22 @@ jobs:
 
               chosen_json = jsons[0]
               song_dir = os.path.dirname(chosen_json)
+
+              mp4_files = sorted(glob.glob(os.path.join(song_dir, "*.mp4")))
               audio_files = sorted(
                   glob.glob(os.path.join(song_dir, "*.mp3"))
                   + glob.glob(os.path.join(song_dir, "*.wav"))
                   + glob.glob(os.path.join(song_dir, "*.m4a"))
+                  + glob.glob(os.path.join(song_dir, "*.ogg"))
               )
+              chosen_mp4 = mp4_files[0] if mp4_files else None
               chosen_audio = audio_files[0] if audio_files else None
               song_title = os.path.basename(song_dir).replace("_", " ").replace("-", " ")
+
               print("STRAYD_SELECTED_JSON:", chosen_json)
-              print("STRAYD_SELECTED_AUDIO:", chosen_audio)
-              return chosen_json, chosen_audio, song_title
+              print("STRAYD_FOLDER_MP4:", chosen_mp4)
+              print("STRAYD_FOLDER_AUDIO:", chosen_audio)
+              return chosen_json, chosen_mp4, chosen_audio, song_title, song_dir
 
           def collect_notes(node, out):
               if isinstance(node, list):
@@ -145,7 +150,7 @@ jobs:
                           t = float(node[t_key])
                           if "ms" in t_key.lower() or t > 600.0:
                               t = t / 1000.0
-                          dur_raw = node.get("duration", node.get("dur", node.get("length", 0.45)))
+                          dur_raw = node.get("duration", node.get("dur", node.get("length", 0.42)))
                           dur = float(dur_raw)
                           if dur > 20.0:
                               dur = dur / 1000.0
@@ -167,7 +172,7 @@ jobs:
                               midi_val = float(OPEN_STRING_MIDI[s_clamped] + fret_clamped)
                           out.append({
                               "t": t,
-                              "dur": max(0.25, min(2.5, dur)),
+                              "dur": max(0.22, min(2.2, dur)),
                               "s": s_clamped,
                               "fret": fret_clamped,
                               "midi": midi_val,
@@ -198,7 +203,6 @@ jobs:
               alpha = 0.25 + 0.5 * brightness
               for i in range(1, period):
                   buf[i] = alpha * buf[i] + (1.0 - alpha) * buf[i - 1]
-
               out = np.zeros(n_samples, dtype=np.float32)
               idx = 0
               prev = buf[-1]
@@ -209,7 +213,6 @@ jobs:
                   out[n] = cur
                   prev = cur
                   idx = (idx + 1) % period
-
               fade_in = min(n_samples, int(0.004 * sr))
               fade_out = min(n_samples, int(0.05 * sr))
               if fade_in > 0:
@@ -218,38 +221,33 @@ jobs:
                   out[-fade_out:] *= np.linspace(1.0, 0.0, fade_out, dtype=np.float32)
               return out
 
-          def synth_audio_wav(events, wav_path):
+          def make_audio_wav(events, wav_path, silent=False):
               total_samples = max(1, int(round(CLIP_DURATION * SAMPLE_RATE)))
               mix = np.zeros(total_samples, dtype=np.float32)
-              clip_end = CLIP_START + CLIP_DURATION
-              placed = 0
-
-              for ev in events:
-                  ev_start = ev["t"]
-                  pluck_dur = min(1.3, max(0.35, ev["dur"] + 0.2))
-                  ev_end = ev_start + pluck_dur
-                  if ev_end < CLIP_START or ev_start > clip_end:
-                      continue
-                  freq = 440.0 * (2.0 ** ((ev["midi"] - 69.0) / 12.0))
-                  pluck = karplus_strong_pluck(freq, pluck_dur, sr=SAMPLE_RATE)
-
-                  offset_sec = ev_start - CLIP_START
-                  start_sample = int(round(offset_sec * SAMPLE_RATE))
-                  if start_sample < 0:
-                      trim = -start_sample
-                      if trim >= len(pluck):
+              if not silent:
+                  clip_end = CLIP_START + CLIP_DURATION
+                  for ev in events:
+                      ev_start = ev["t"]
+                      pluck_dur = min(1.25, max(0.32, ev["dur"] + 0.18))
+                      ev_end = ev_start + pluck_dur
+                      if ev_end < CLIP_START or ev_start > clip_end:
                           continue
-                      pluck = pluck[trim:]
-                      start_sample = 0
-
-                  end_sample = min(total_samples, start_sample + len(pluck))
-                  if end_sample > start_sample:
-                      mix[start_sample:end_sample] += pluck[: end_sample - start_sample]
-                      placed += 1
-
-              peak = float(np.max(np.abs(mix))) if mix.size else 0.0
-              if peak > 1e-6:
-                  mix = (mix / peak) * 0.85
+                      freq = 440.0 * (2.0 ** ((ev["midi"] - 69.0) / 12.0))
+                      pluck = karplus_strong_pluck(freq, pluck_dur, sr=SAMPLE_RATE)
+                      offset_sec = ev_start - CLIP_START
+                      start_sample = int(round(offset_sec * SAMPLE_RATE))
+                      if start_sample < 0:
+                          trim = -start_sample
+                          if trim >= len(pluck):
+                              continue
+                          pluck = pluck[trim:]
+                          start_sample = 0
+                      end_sample = min(total_samples, start_sample + len(pluck))
+                      if end_sample > start_sample:
+                          mix[start_sample:end_sample] += pluck[: end_sample - start_sample]
+                  peak = float(np.max(np.abs(mix))) if mix.size else 0.0
+                  if peak > 1e-6:
+                      mix = (mix / peak) * 0.85
 
               pcm16 = (np.clip(mix, -1.0, 1.0) * 32767.0).astype(np.int16)
               with wave.open(wav_path, "wb") as wf:
@@ -257,155 +255,297 @@ jobs:
                   wf.setsampwidth(2)
                   wf.setframerate(SAMPLE_RATE)
                   wf.writeframes(pcm16.tobytes())
-              print(f"STRAYD_SYNTH_WAV: {wav_path} | NOTES_IN_CLIP: {placed} | PEAK: {peak:.3f}")
+              print("STRAYD_AUDIO_WAV:", wav_path, "| SILENT:", silent)
 
-          def draw_frame(t_now, events, song_title):
-              img = Image.new("RGB", (W, H), (14, 16, 22))
+          def create_placeholder_mp4(song_dir, out_placeholder_mp4):
+              # Creates a placeholder .mp4 inside the song folder when none is present yet,
+              # so you have a ready slot to replace with your real .mp4 later.
+              os.makedirs(song_dir, exist_ok=True)
+              cmd = [
+                  "ffmpeg", "-y",
+                  "-f", "lavfi", "-i", "color=c=0x111520:s=1280x720:r=24:d=2.0",
+                  "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono:d=2.0",
+                  "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
+                  "-c:a", "aac", "-b:a", "128k",
+                  out_placeholder_mp4,
+              ]
+              subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+              print("STRAYD_CREATED_PLACEHOLDER_MP4:", out_placeholder_mp4)
+
+          def build_stage_backdrop():
+              # Warm studio stage gradient + subtle wood-grain texture for the guitar neck
+              yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+              cx, cy = W * 0.5, H * 0.36
+              dist = np.sqrt(((xx - cx) / (W * 0.65)) ** 2 + ((yy - cy) / (H * 0.55)) ** 2)
+              glow = np.clip(1.0 - dist * 0.72, 0.0, 1.0) ** 1.6
+
+              r = 12 + glow * 42
+              g = 14 + glow * 26
+              b = 22 + glow * 24
+              arr = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
+              base = Image.fromarray(arr, mode="RGB").filter(ImageFilter.GaussianBlur(radius=18))
+              return base
+
+          def build_rosewood_texture(w, h):
+              # Rich dark rosewood grain with subtle warm sheen
+              yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+              grain1 = np.sin(yy * 0.19 + np.sin(xx * 0.015) * 4.2) * 0.5 + 0.5
+              grain2 = np.sin(yy * 0.63 + xx * 0.008) * 0.5 + 0.5
+              rng = np.random.default_rng(42)
+              pores = rng.normal(0.0, 0.06, size=(h, w)).astype(np.float32)
+
+              mix_g = np.clip(0.65 * grain1 + 0.35 * grain2 + pores, 0.0, 1.0)
+              r = 46 + mix_g * 34
+              g = 21 + mix_g * 15
+              b = 15 + mix_g * 11
+              wood = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
+              return Image.fromarray(wood, mode="RGB").filter(ImageFilter.GaussianBlur(radius=1.2))
+
+          def draw_frame(t_now, events, song_title, backdrop, wood_patch, has_placeholder_slot):
+              img = backdrop.copy()
               draw = ImageDraw.Draw(img)
 
-              pad = 48 if not IS_LANDSCAPE else 56
-              draw.text((pad, 36), song_title[:42], fill=(245, 247, 250), font=FONT_TITLE)
-              draw.text((pad, 90), f"MARTIN STRAYD  |  {t_now:05.2f}s  |  {ASPECT}", fill=(148, 163, 184), font=FONT_SUB)
+              pad = 44 if not IS_LANDSCAPE else 52
+              # Top header (safe from mobile/PC notches)
+              draw.text((pad, 34), song_title[:42], fill=(248, 250, 252), font=FONT_TITLE)
+              status_tag = "PLACEHOLDER MP4 READY" if has_placeholder_slot else "MEDIA ACTIVE"
+              draw.text(
+                  (pad, 86),
+                  f"MARTIN STRAYD  |  {t_now:05.2f}s  |  {ASPECT}  |  {status_tag}",
+                  fill=(148, 163, 184),
+                  font=FONT_SUB,
+              )
 
               if not IS_LANDSCAPE:
-                  fb_box = (pad, 150, W - pad, 860)
-                  tab_box = (pad, 905, W - pad, H - 155)
-                  callout_y = H - 118
+                  # 9:16 Mobile layout: Guitar neck upper-mid, de-crowded tab below, safe bottom margin
+                  neck_outer = (pad, 145, W - pad, 845)
+                  tab_outer = (pad, 885, W - pad, H - 175)
+                  readout_y = H - 140
               else:
-                  fb_box = (pad, 140, W - pad, 535)
-                  tab_box = (pad, 570, W - pad, H - 108)
-                  callout_y = H - 80
+                  # 16:9 PC layout: Guitar neck top, scrolling tab below, safe bottom margin
+                  neck_outer = (pad, 135, W - pad, 520)
+                  tab_outer = (pad, 550, W - pad, H - 125)
+                  readout_y = H - 92
 
-              # Fretboard box
-              draw.rounded_rectangle(fb_box, radius=24, fill=(24, 27, 36), outline=(51, 65, 85), width=2)
-              fx0, fy0, fx1, fy1 = fb_box
-              neck_x0, neck_x1 = fx0 + 105, fx1 - 40
-              neck_y0, neck_y1 = fy0 + 55, fy1 - 48
+              # --- 1. GUITAR NECK PANEL ---
+              nx0, ny0, nx1, ny1 = neck_outer
+              draw.rounded_rectangle(neck_outer, radius=26, fill=(18, 20, 28), outline=(71, 85, 105), width=2)
 
-              draw.rectangle((neck_x0 - 8, neck_y0 - 6, neck_x0 + 4, neck_y1 + 6), fill=(226, 232, 240))
+              fb_left = nx0 + 105
+              fb_right = nx1 - 36
+              fb_top = ny0 + 48
+              fb_bottom = ny1 - 46
+              fb_w = max(100, fb_right - fb_left)
+              fb_h = max(80, fb_bottom - fb_top)
 
-              fret_w = (neck_x1 - neck_x0) / NUM_FRETS
-              inlay_frets = {3, 5, 7, 9, 15, 17}
+              # Maple/cream neck binding around rosewood fretboard
+              draw.rounded_rectangle(
+                  (fb_left - 6, fb_top - 6, fb_right + 6, fb_bottom + 6),
+                  radius=12,
+                  fill=(218, 198, 162),
+              )
+              wood_resized = wood_patch.resize((fb_w, fb_h))
+              img.paste(wood_resized, (fb_left, fb_top))
+
+              # Bone/ivory nut on left edge of fretboard
+              draw.rectangle((fb_left - 7, fb_top - 4, fb_left + 5, fb_bottom + 4), fill=(241, 245, 249))
+
+              # Metallic frets & pearloid inlays
+              fret_w = fb_w / NUM_FRETS
+              single_dots = {3, 5, 7, 9, 15, 17}
               for f in range(1, NUM_FRETS + 1):
-                  x = neck_x0 + f * fret_w
-                  draw.line((x, neck_y0 - 4, x, neck_y1 + 4), fill=(71, 85, 105), width=3)
-                  cx = x - fret_w * 0.5
-                  if f in inlay_frets:
-                      cy = (neck_y0 + neck_y1) * 0.5
-                      draw.ellipse((cx - 8, cy - 8, cx + 8, cy + 8), fill=(51, 65, 85))
+                  fx = fb_left + f * fret_w
+                  # Shadow + metallic fret wire
+                  draw.line((fx - 2, fb_top, fx - 2, fb_bottom), fill=(15, 23, 42), width=3)
+                  draw.line((fx, fb_top, fx, fb_bottom), fill=(203, 213, 225), width=4)
+                  draw.line((fx + 1, fb_top, fx + 1, fb_bottom), fill=(248, 250, 252), width=1)
+
+                  cx = fx - fret_w * 0.5
+                  if f in single_dots:
+                      cy = (fb_top + fb_bottom) * 0.5
+                      r_dot = min(11, fret_w * 0.16)
+                      draw.ellipse((cx - r_dot, cy - r_dot, cx + r_dot, cy + r_dot), fill=(226, 232, 240))
                   elif f == 12:
-                      cy1 = neck_y0 + (neck_y1 - neck_y0) * 0.33
-                      cy2 = neck_y0 + (neck_y1 - neck_y0) * 0.67
-                      draw.ellipse((cx - 8, cy1 - 8, cx + 8, cy1 + 8), fill=(51, 65, 85))
-                      draw.ellipse((cx - 8, cy2 - 8, cx + 8, cy2 + 8), fill=(51, 65, 85))
+                      cy1 = fb_top + fb_h * 0.32
+                      cy2 = fb_top + fb_h * 0.68
+                      r_dot = min(11, fret_w * 0.16)
+                      draw.ellipse((cx - r_dot, cy1 - r_dot, cx + r_dot, cy1 + r_dot), fill=(226, 232, 240))
+                      draw.ellipse((cx - r_dot, cy2 - r_dot, cx + r_dot, cy2 + r_dot), fill=(226, 232, 240))
+
                   if f in (1, 3, 5, 7, 9, 12, 15, 17):
                       lbl = str(f)
-                      bbox = draw.textbbox((0, 0), lbl, font=FONT_FRET)
-                      draw.text((cx - (bbox[2] - bbox[0]) * 0.5, neck_y1 + 10), lbl, fill=(148, 163, 184), font=FONT_FRET)
+                      bb = draw.textbbox((0, 0), lbl, font=FONT_FRET)
+                      draw.text((cx - (bb[2] - bb[0]) * 0.5, fb_bottom + 10), lbl, fill=(203, 213, 225), font=FONT_FRET)
 
-              str_spacing = (neck_y1 - neck_y0) / 5.0
-              def string_y(s_idx):
-                  return neck_y1 - s_idx * str_spacing
-
-              for s_idx in range(6):
-                  sy = string_y(s_idx)
-                  thick = max(2, 6 - s_idx)
-                  draw.line((neck_x0, sy, neck_x1, sy), fill=(148, 163, 184), width=thick)
-                  draw.text((fx0 + 26, sy - 14), STRING_LABELS[s_idx], fill=STRING_COLORS[s_idx], font=FONT_FRET)
+              # Strings (bottom = low E2 index 0, top = high E4 index 5)
+              str_gap = fb_h / 5.0
+              def str_y(s_idx):
+                  return fb_bottom - s_idx * str_gap
 
               active_notes = []
               for ev in events:
                   if ev["t"] <= t_now <= ev["t"] + ev["dur"]:
                       active_notes.append(ev)
-                      sy = string_y(ev["s"])
-                      col = STRING_COLORS[ev["s"]]
-                      if ev["fret"] == 0:
-                          cx = neck_x0 - 2
-                          draw.ellipse((cx - 24, sy - 24, cx + 24, sy + 24), outline=col, width=5, fill=(14, 16, 22))
-                          txt = "0"
-                      else:
-                          f_clamped = min(NUM_FRETS, ev["fret"])
-                          cx = neck_x0 + (f_clamped - 0.5) * fret_w
-                          draw.ellipse((cx - 28, sy - 28, cx + 28, sy + 28), fill=col, outline=(255, 255, 255), width=3)
-                          txt = str(ev["fret"])
-                      bbox = draw.textbbox((0, 0), txt, font=FONT_NOTE)
-                      draw.text(
-                          (cx - (bbox[2] - bbox[0]) * 0.5, sy - (bbox[3] - bbox[1]) * 0.55),
-                          txt,
-                          fill=(10, 12, 16) if ev["fret"] > 0 else (255, 255, 255),
-                          font=FONT_NOTE,
-                      )
-                      nb = draw.textbbox((0, 0), ev["note_name"], font=FONT_MUSICAL)
-                      draw.text(
-                          (cx - (nb[2] - nb[0]) * 0.5, sy - (34 if ev["fret"] > 0 else 30) - (nb[3] - nb[1])),
-                          ev["note_name"],
-                          fill=(248, 250, 252),
-                          font=FONT_MUSICAL,
-                      )
-
-              # Scrolling tab highway
-              draw.rounded_rectangle(tab_box, radius=24, fill=(24, 27, 36), outline=(51, 65, 85), width=2)
-              tx0, ty0, tx1, ty1 = tab_box
-              lane_x0, lane_x1 = tx0 + 105, tx1 - 40
-              lane_y0, lane_y1 = ty0 + 48, ty1 - 48
-              lane_spacing = (lane_y1 - lane_y0) / 5.0
-              playhead_x = lane_x0 + 115
-              lookahead_sec = 3.2
-              px_per_sec = (lane_x1 - playhead_x) / lookahead_sec
 
               for s_idx in range(6):
-                  ly = lane_y1 - s_idx * lane_spacing
-                  draw.line((lane_x0, ly, lane_x1, ly), fill=(51, 65, 85), width=2)
-                  draw.text((tx0 + 26, ly - 14), STRING_LABELS[s_idx], fill=STRING_COLORS[s_idx], font=FONT_FRET)
+                  base_y = str_y(s_idx)
+                  # Check if this string was plucked recently for subtle vibration
+                  vib_amp = 0.0
+                  for ev in events:
+                      dt_pluck = t_now - ev["t"]
+                      if ev["s"] == s_idx and 0.0 <= dt_pluck <= 0.35:
+                          vib_amp = max(vib_amp, 4.5 * math.exp(-dt_pluck * 10.0) * math.sin(dt_pluck * 130.0))
 
-              draw.line((playhead_x, lane_y0 - 20, playhead_x, lane_y1 + 20), fill=(56, 189, 248), width=4)
+                  sy = base_y + vib_amp
+                  gauge = max(2, 6 - s_idx)
+                  # String shadow + wound/plain steel highlight
+                  draw.line((fb_left - 6, sy + 2, fb_right, sy + 2), fill=(15, 23, 42), width=gauge)
+                  draw.line((fb_left - 6, sy, fb_right, sy), fill=(226, 232, 240), width=gauge)
+                  draw.text((nx0 + 24, base_y - 13), STRING_LABELS[s_idx], fill=STRING_COLORS[s_idx], font=FONT_FRET)
 
+              # Highlight fretted/open notes on the guitar neck + note names
+              for ev in active_notes:
+                  sy = str_y(ev["s"])
+                  col = STRING_COLORS[ev["s"]]
+                  if ev["fret"] == 0:
+                      nx_pos = fb_left - 2
+                      draw.ellipse((nx_pos - 22, sy - 22, nx_pos + 22, sy + 22), fill=(15, 23, 42), outline=col, width=4)
+                      f_txt = "0"
+                  else:
+                      f_clamped = min(NUM_FRETS, ev["fret"])
+                      nx_pos = fb_left + (f_clamped - 0.5) * fret_w
+                      draw.ellipse((nx_pos - 25, sy - 25, nx_pos + 25, sy + 25), fill=col, outline=(255, 255, 255), width=3)
+                      f_txt = str(ev["fret"])
+
+                  fb_txt = draw.textbbox((0, 0), f_txt, font=FONT_NOTE)
+                  draw.text(
+                      (nx_pos - (fb_txt[2] - fb_txt[0]) * 0.5, sy - (fb_txt[3] - fb_txt[1]) * 0.55),
+                      f_txt,
+                      fill=(15, 23, 42) if ev["fret"] > 0 else (255, 255, 255),
+                      font=FONT_NOTE,
+                  )
+                  nb = draw.textbbox((0, 0), ev["note_name"], font=FONT_MUSICAL)
+                  draw.text(
+                      (nx_pos - (nb[2] - nb[0]) * 0.5, sy - 31 - (nb[3] - nb[1])),
+                      ev["note_name"],
+                      fill=(255, 255, 255),
+                      font=FONT_MUSICAL,
+                  )
+
+              # --- 2. DE-CROWDED SCROLLING TAB LANE ---
+              tx0, ty0, tx1, ty1 = tab_outer
+              draw.rounded_rectangle(tab_outer, radius=26, fill=(18, 20, 28), outline=(71, 85, 105), width=2)
+
+              lane_left = tx0 + 105
+              lane_right = tx1 - 36
+              lane_top = ty0 + 38
+              lane_bottom = ty1 - 38
+              lane_gap = (lane_bottom - lane_top) / 5.0
+              playhead_x = lane_left + (125 if not IS_LANDSCAPE else 160)
+              lookahead_sec = 2.6 if not IS_LANDSCAPE else 3.4
+              px_per_sec = max(120.0, (lane_right - playhead_x) / lookahead_sec)
+
+              for s_idx in range(6):
+                  ly = lane_bottom - s_idx * lane_gap
+                  draw.line((lane_left, ly, lane_right, ly), fill=(51, 65, 85), width=2)
+                  draw.text((tx0 + 24, ly - 13), STRING_LABELS[s_idx], fill=STRING_COLORS[s_idx], font=FONT_FRET)
+
+              draw.line((playhead_x, lane_top - 14, playhead_x, lane_bottom + 14), fill=(56, 189, 248), width=4)
+
+              # Prevent overlapping pills along each string lane
+              last_pill_x_per_string = [1e9] * 6
+              visible_events = []
               for ev in events:
                   dt = ev["t"] - t_now
-                  if -0.35 <= dt <= lookahead_sec:
-                      nx = playhead_x + dt * px_per_sec
-                      ny = lane_y1 - ev["s"] * lane_spacing
-                      is_hit = ev["t"] <= t_now <= ev["t"] + ev["dur"]
-                      col = STRING_COLORS[ev["s"]]
-                      r = 25 if is_hit else 21
-                      draw.rounded_rectangle(
-                          (nx - r, ny - r, nx + r, ny + r),
-                          radius=10,
-                          fill=col if is_hit else (30, 41, 59),
-                          outline=(255, 255, 255) if is_hit else col,
-                          width=3,
-                      )
-                      txt = f"{ev['fret']}·{ev['note_name']}"
-                      bbox = draw.textbbox((0, 0), txt, font=FONT_MUSICAL)
-                      draw.text(
-                          (nx - (bbox[2] - bbox[0]) * 0.5, ny - (bbox[3] - bbox[1]) * 0.55),
-                          txt,
-                          fill=(10, 12, 16) if is_hit else (248, 250, 252),
-                          font=FONT_MUSICAL,
-                      )
+                  if -0.25 <= dt <= lookahead_sec:
+                      visible_events.append((ev["t"], ev, playhead_x + dt * px_per_sec))
+              visible_events.sort(key=lambda item: item[2], reverse=True)
 
-              if active_notes:
-                  summary = "   |   ".join(
-                      f"{n['note_name']} ({STRING_LABELS[n['s']]} F{n['fret']})" for n in active_notes[:3]
+              for _, ev, nx in visible_events:
+                  s_idx = ev["s"]
+                  min_gap = 96 if not IS_LANDSCAPE else 104
+                  if nx > last_pill_x_per_string[s_idx] - min_gap:
+                      continue
+                  last_pill_x_per_string[s_idx] = nx
+
+                  ny = lane_bottom - s_idx * lane_gap
+                  is_hit = ev["t"] <= t_now <= ev["t"] + ev["dur"]
+                  col = STRING_COLORS[s_idx]
+                  label = f"{ev['fret']} {ev['note_name']}"
+                  tb = draw.textbbox((0, 0), label, font=FONT_MUSICAL)
+                  pill_w = max(62, (tb[2] - tb[0]) + 24)
+                  pill_h = 40 if not IS_LANDSCAPE else 34
+
+                  draw.rounded_rectangle(
+                      (nx - pill_w * 0.5, ny - pill_h * 0.5, nx + pill_w * 0.5, ny + pill_h * 0.5),
+                      radius=10,
+                      fill=col if is_hit else (30, 41, 59),
+                      outline=(255, 255, 255) if is_hit else col,
+                      width=2,
                   )
-                  draw.text((pad, callout_y), f"PLAYING:  {summary}", fill=(56, 189, 248), font=FONT_BADGE)
+                  draw.text(
+                      (nx - (tb[2] - tb[0]) * 0.5, ny - (tb[3] - tb[1]) * 0.55),
+                      label,
+                      fill=(15, 23, 42) if is_hit else (248, 250, 252),
+                      font=FONT_MUSICAL,
+                  )
+
+              # --- 3. SAFE BOTTOM ACTIVE NOTE BAR ---
+              if active_notes:
+                  unique_names = []
+                  for n in active_notes:
+                      item = f"{n['note_name']} ({STRING_LABELS[n['s']]}·F{n['fret']})"
+                      if item not in unique_names:
+                          unique_names.append(item)
+                  readout = "  /  ".join(unique_names[:2])
+                  draw.text((pad, readout_y), f"PLAYING: {readout}", fill=(56, 189, 248), font=FONT_BADGE)
               else:
-                  draw.text((pad, callout_y), "PLAYING:  —", fill=(100, 116, 139), font=FONT_BADGE)
+                  draw.text((pad, readout_y), "PLAYING: —", fill=(148, 163, 184), font=FONT_BADGE)
 
               return img
 
           def main():
-              json_path, folder_audio, song_title = find_song_files()
+              json_path, folder_mp4, folder_audio, song_title, song_dir = find_song_files()
               events = load_events(json_path)
 
-              wav_path = "/tmp/strayd_synth.wav"
-              synth_audio_wav(events, wav_path)
+              placeholder_mp4 = os.path.join(song_dir, "strayd_placeholder.mp4")
+              has_placeholder = False
+              if not folder_mp4 and not folder_audio:
+                  create_placeholder_mp4(song_dir, placeholder_mp4)
+                  has_placeholder = True
 
-              use_folder = AUDIO_MODE == "folder_audio" and folder_audio and os.path.isfile(folder_audio)
-              audio_src = folder_audio if use_folder else wav_path
+              wav_path = "/tmp/strayd_audio.wav"
+              if AUDIO_SOURCE == "silent_placeholder":
+                  make_audio_wav(events, wav_path, silent=True)
+                  audio_input = wav_path
+                  seek_start = "0.0"
+              elif AUDIO_SOURCE == "folder_mp4" and folder_mp4 and os.path.isfile(folder_mp4):
+                  audio_input = folder_mp4
+                  seek_start = str(CLIP_START)
+              elif AUDIO_SOURCE == "folder_audio" and folder_audio and os.path.isfile(folder_audio):
+                  audio_input = folder_audio
+                  seek_start = str(CLIP_START)
+              elif AUDIO_SOURCE == "auto":
+                  if folder_mp4 and os.path.isfile(folder_mp4):
+                      audio_input = folder_mp4
+                      seek_start = str(CLIP_START)
+                  elif folder_audio and os.path.isfile(folder_audio):
+                      audio_input = folder_audio
+                      seek_start = str(CLIP_START)
+                  else:
+                      make_audio_wav(events, wav_path, silent=False)
+                      audio_input = wav_path
+                      seek_start = "0.0"
+              else:
+                  make_audio_wav(events, wav_path, silent=False)
+                  audio_input = wav_path
+                  seek_start = "0.0"
+
+              backdrop = build_stage_backdrop()
+              wood_patch = build_rosewood_texture(640, 240)
 
               total_frames = max(1, int(round(CLIP_DURATION * FPS)))
-              out_mp4 = os.path.abspath("render_out/STRAYD_TAB_VIDEO.mp4")
+              out_mp4 = os.path.abspath("render_out/STRAYD_STAGE_TAB.mp4")
 
               cmd = [
                   "ffmpeg", "-y",
@@ -415,11 +555,11 @@ jobs:
                   "-pix_fmt", "rgb24",
                   "-r", str(FPS),
                   "-i", "-",
-                  "-ss", str(CLIP_START) if use_folder else "0.0",
+                  "-ss", seek_start,
                   "-t", str(CLIP_DURATION),
-                  "-i", audio_src,
+                  "-i", audio_input,
                   "-map", "0:v:0",
-                  "-map", "1:a:0",
+                  "-map", "1:a:0?",
                   "-c:v", "libx264",
                   "-preset", "fast",
                   "-crf", "19",
@@ -435,26 +575,26 @@ jobs:
               proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
               for f_idx in range(total_frames):
                   t_now = CLIP_START + (f_idx / FPS)
-                  frame_img = draw_frame(t_now, events, song_title)
+                  frame_img = draw_frame(t_now, events, song_title, backdrop, wood_patch, has_placeholder)
                   proc.stdin.write(frame_img.tobytes())
 
               proc.stdin.close()
               ret = proc.wait()
               if ret != 0 or not os.path.isfile(out_mp4):
                   raise RuntimeError(f"FFmpeg failed with exit code {ret}")
-              print("STRAYD_TAB_VIDEO_AUDIO_READY:", out_mp4)
+              print("STRAYD_STAGE_TAB_DONE:", out_mp4)
 
           if __name__ == "__main__":
               main()
           EOF
 
-          python3 /tmp/render_tab_video.py
-          ls -lh render_out/STRAYD_TAB_VIDEO.mp4
+          python3 /tmp/realistic_guitar_stage_tab_visualizer.py
+          ls -lh render_out/STRAYD_STAGE_TAB.mp4
 
-      - name: Upload tab & fretboard video
+      - name: Upload stage tab video
         uses: actions/upload-artifact@v7
         with:
-          name: strayd-tab-fretboard-video
-          path: render_out/STRAYD_TAB_VIDEO.mp4
+          name: strayd-stage-tab-video
+          path: render_out/STRAYD_STAGE_TAB.mp4
           if-no-files-found: error
           retention-days: 14
