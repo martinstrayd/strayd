@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       song_keyword:
-        description: "Optional song name filter inside tab/ (leave blank to auto-pick first .json in tab/)"
+        description: "Optional song folder/name inside tab/ (e.g. Christmas_Snow_and_Blow_Edit_1)"
         required: false
-        default: ""
+        default: "Christmas_Snow_and_Blow_Edit_1"
       clip_start_sec:
         description: "Start time in seconds"
         required: true
@@ -33,10 +33,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Blender and FFmpeg
+      - name: Install Blender, Xvfb, and FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1
+          sudo apt-get install -y blender ffmpeg xvfb libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1
 
       - name: Render 15-second 3D guitar video from tab/
         env:
@@ -105,6 +105,7 @@ jobs:
               tab_root = CONFIG["tab_dir"]
               kw = CONFIG["song_keyword"]
               json_files = sorted(glob.glob(os.path.join(tab_root, "**", "*.json"), recursive=True))
+              note_jsons = [p for p in json_files if os.path.basename(p).lower() != "songs.json"]
               audio_files = sorted(
                   glob.glob(os.path.join(tab_root, "**", "*.mp3"), recursive=True)
                   + glob.glob(os.path.join(tab_root, "**", "*.wav"), recursive=True)
@@ -112,30 +113,31 @@ jobs:
               )
 
               chosen_json = None
-              if json_files:
+              pool = note_jsons or json_files
+              if pool:
                   if kw:
-                      matches = [p for p in json_files if kw in os.path.basename(p).lower() or kw in os.path.dirname(p).lower()]
-                      chosen_json = matches[0] if matches else json_files[0]
+                      matches = [p for p in pool if kw in p.lower()]
+                      chosen_json = matches[0] if matches else pool[0]
                   else:
-                      chosen_json = json_files[0]
+                      chosen_json = pool[0]
 
               chosen_audio = None
               if audio_files:
-                  if chosen_json:
-                      stem = os.path.splitext(os.path.basename(chosen_json))[0].lower()
+                  if kw:
+                      kw_audio = [a for a in audio_files if kw in a.lower()]
+                      if kw_audio:
+                          chosen_audio = kw_audio[0]
+                  if not chosen_audio and chosen_json:
                       same_dir = [a for a in audio_files if os.path.dirname(a) == os.path.dirname(chosen_json)]
-                      stem_match = [a for a in audio_files if stem in os.path.basename(a).lower()]
-                      chosen_audio = (stem_match or same_dir or audio_files)[0]
-                  elif kw:
-                      matches = [a for a in audio_files if kw in os.path.basename(a).lower()]
-                      chosen_audio = matches[0] if matches else audio_files[0]
-                  else:
+                      chosen_audio = same_dir[0] if same_dir else audio_files[0]
+                  elif not chosen_audio:
                       chosen_audio = audio_files[0]
 
-              song_label = os.path.splitext(os.path.basename(chosen_json or chosen_audio or "Martin_Strayd_Track"))[0]
+              label_source = chosen_json or chosen_audio or (kw if kw else "Martin_Strayd_Track")
+              song_label = os.path.splitext(os.path.basename(label_source))[0]
               safe_label = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in song_label)
-              print(f"[STRAYD] Discovered JSON: {chosen_json}")
-              print(f"[STRAYD] Discovered Audio: {chosen_audio}")
+              print(f"[STRAYD] Chosen JSON: {chosen_json}")
+              print(f"[STRAYD] Chosen Audio: {chosen_audio}")
               return chosen_json, chosen_audio, safe_label
 
           def fret_y(fret_num):
@@ -290,6 +292,8 @@ jobs:
                       )
                       events = []
                       for item in raw:
+                          if not isinstance(item, dict):
+                              continue
                           t = float(item.get("time", item.get("sec", item.get("start", 0.0))))
                           fret = int(item.get("fret", 0))
                           s_val = item.get("string", item.get("stringIndex", 0))
@@ -433,7 +437,7 @@ jobs:
           out_path = os.path.abspath(os.path.join("render_out", f"STRAYD_{song_label}_15s.mp4"))
           animate_and_render(events, strings, left_fingers, right_fingers, audio_path, out_path)
           EOF
-          blender -b -P /tmp/strayd_3d_render.py
+          xvfb-run -a blender -b -P /tmp/strayd_3d_render.py
 
       - name: Upload rendered 3D MP4
         uses: actions/upload-artifact@v7
