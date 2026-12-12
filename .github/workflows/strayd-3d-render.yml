@@ -1,41 +1,41 @@
-name: STRAYD 3D Guitar Render
+name: STRAYD Fast Tab & Fretboard Video
 
 on:
   workflow_dispatch:
     inputs:
       song_folder:
-        description: "Folder name inside tab/ (leave blank to auto-pick next song folder with a .json)"
+        description: "Folder inside tab/ (leave blank to auto-pick first song folder with a .json)"
         required: false
         default: ""
       clip_start_sec:
         description: "Start time in seconds"
         required: true
-        default: "5.5"
+        default: "0.0"
       clip_duration_sec:
         description: "Clip duration in seconds"
         required: true
-        default: "3.0"
+        default: "15.0"
       aspect_ratio:
-        description: "9:16 or 16:9"
+        description: "9:16 (vertical Reels/Shorts/TikTok) or 16:9 (landscape)"
         required: true
         default: "9:16"
 
 jobs:
-  render-3d-guitar:
+  render-tab-video:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Blender and Xvfb
+      - name: Install FFmpeg and Pillow
         run: |
           set -e
           sudo apt-get update
-          sudo apt-get install -y blender xvfb libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1
+          sudo apt-get install -y ffmpeg python3-pil
 
-      - name: Render 3D guitar and hands from tab/
+      - name: Render fretboard & scrolling tab video from notes.json
         env:
           SONG_FOLDER: ${{ inputs.song_folder }}
           CLIP_START: ${{ inputs.clip_start_sec }}
@@ -46,39 +46,74 @@ jobs:
           rm -rf render_out
           mkdir -p render_out
 
-          cat << 'EOF' > /tmp/render_strayd_3d.py
-          import bpy
+          cat << 'EOF' > /tmp/render_tab_video.py
           import glob
           import json
           import math
           import os
+          import subprocess
+          from PIL import Image, ImageDraw, ImageFont
 
           SONG_FOLDER = os.environ.get("SONG_FOLDER", "").strip()
-          CLIP_START = float(os.environ.get("CLIP_START", "5.5"))
-          CLIP_DURATION = float(os.environ.get("CLIP_DURATION", "3.0"))
-          ASPECT = os.environ.get("ASPECT_RATIO", "9:16")
+          CLIP_START = float(os.environ.get("CLIP_START", "0.0"))
+          CLIP_DURATION = float(os.environ.get("CLIP_DURATION", "15.0"))
+          ASPECT = os.environ.get("ASPECT_RATIO", "9:16").strip()
 
-          FPS = 24
-          RES_X = 1280 if ASPECT == "16:9" else 720
-          RES_Y = 720 if ASPECT == "16:9" else 1280
+          FPS = 30
+          W, H = (1920, 1080) if ASPECT == "16:9" else (1080, 1920)
+          STRING_LABELS = ["E2", "A2", "D3", "G3", "B3", "E4"]
+          STRING_COLORS = [
+              (245, 158, 11),   # Amber
+              (239, 68, 68),    # Red
+              (236, 72, 153),   # Pink
+              (168, 85, 247),   # Purple
+              (59, 130, 246),   # Blue
+              (16, 185, 129),   # Emerald
+          ]
+          NUM_FRETS = 17
 
-          STRING_NAMES = ["E2", "A2", "D3", "G3", "B3", "E4"]
-          STRING_RADII = [0.0014, 0.00115, 0.0009, 0.00068, 0.00045, 0.00033]
-          SCALE_LEN = 0.648
-          NUT_W = 0.044
-          BRIDGE_W = 0.055
-          FRETS = 20
+          def load_font(size, bold=False):
+              candidates = [
+                  "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                  "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+              ]
+              for path in candidates:
+                  if os.path.isfile(path):
+                      return ImageFont.truetype(path, size=size)
+              return ImageFont.load_default()
 
-          def fret_y(f):
-              return 0.0 if f <= 0 else -SCALE_LEN * (1.0 - (2.0 ** (-f / 12.0)))
+          FONT_TITLE = load_font(44 if W < H else 40, bold=True)
+          FONT_SUB = load_font(26 if W < H else 24, bold=False)
+          FONT_FRET = load_font(24 if W < H else 22, bold=True)
+          FONT_NOTE = load_font(28 if W < H else 24, bold=True)
+          FONT_BADGE = load_font(32 if W < H else 28, bold=True)
 
-          def fret_mid_y(f):
-              return 0.012 if f <= 0 else fret_y(f - 1) + 0.72 * (fret_y(f) - fret_y(f - 1))
+          def find_song_files():
+              tab_root = "tab"
+              if SONG_FOLDER:
+                  target_dir = os.path.join(tab_root, SONG_FOLDER)
+                  if not os.path.isdir(target_dir):
+                      raise FileNotFoundError(f"Folder not found: {target_dir}")
+                  jsons = sorted(glob.glob(os.path.join(target_dir, "**", "*.json"), recursive=True))
+              else:
+                  jsons = sorted(glob.glob(os.path.join(tab_root, "**", "*.json"), recursive=True))
 
-          def string_x(s_idx, y_pos):
-              t = max(0.0, min(1.0, abs(y_pos) / SCALE_LEN))
-              half_w = ((NUT_W * 0.86) * 0.5) * (1.0 - t) + (BRIDGE_W * 0.5) * t
-              return ((s_idx / 5.0) * 2.0 - 1.0) * half_w
+              jsons = [p for p in jsons if os.path.basename(p).lower() != "songs.json"]
+              if not jsons:
+                  raise FileNotFoundError("No song .json file found inside tab/")
+
+              chosen_json = jsons[0]
+              song_dir = os.path.dirname(chosen_json)
+              audio_files = sorted(
+                  glob.glob(os.path.join(song_dir, "*.mp3"))
+                  + glob.glob(os.path.join(song_dir, "*.wav"))
+                  + glob.glob(os.path.join(song_dir, "*.m4a"))
+              )
+              chosen_audio = audio_files[0] if audio_files else None
+              song_title = os.path.basename(song_dir).replace("_", " ").replace("-", " ")
+              print("STRAYD_SELECTED_JSON:", chosen_json)
+              print("STRAYD_SELECTED_AUDIO:", chosen_audio)
+              return chosen_json, chosen_audio, song_title
 
           def collect_notes(node, out):
               if isinstance(node, list):
@@ -89,50 +124,27 @@ jobs:
                   if t_key is not None and ("fret" in node or "note" in node or "midi" in node):
                       try:
                           t = float(node[t_key])
+                          dur = float(node.get("duration", node.get("dur", 0.35)))
                           fret = int(node.get("fret", 0))
                           s_val = node.get("string", node.get("stringIndex", node.get("s", 0)))
                           if isinstance(s_val, str):
                               s_up = s_val.strip().upper()
-                              s_idx = STRING_NAMES.index(s_up) if s_up in STRING_NAMES else 0
+                              s_idx = STRING_LABELS.index(s_up) if s_up in STRING_LABELS else 0
                           else:
                               s_idx = int(s_val)
                               if 1 <= s_idx <= 6 and node.get("oneIndexed", False):
                                   s_idx = 6 - s_idx
-                          out.append((t, max(0, min(5, s_idx)), max(0, fret)))
+                          out.append({
+                              "t": t,
+                              "dur": max(0.12, min(2.5, dur)),
+                              "s": max(0, min(5, s_idx)),
+                              "fret": max(0, min(24, fret)),
+                          })
                       except Exception:
                           pass
-                  for v in node.values():
-                      if isinstance(v, (list, dict)):
-                          collect_notes(v, out)
-
-          def find_song_files():
-              tab_root = "tab"
-              if SONG_FOLDER:
-                  target_dir = os.path.join(tab_root, SONG_FOLDER)
-                  if not os.path.isdir(target_dir):
-                      raise FileNotFoundError(f"Folder not found: {target_dir}")
-                  jsons = sorted(glob.glob(os.path.join(target_dir, "**", "*.json"), recursive=True))
-                  jsons = [p for p in jsons if os.path.basename(p).lower() != "songs.json"]
-                  if not jsons:
-                      raise FileNotFoundError(f"No song .json found inside {target_dir}")
-                  chosen_json = jsons[0]
-              else:
-                  jsons = sorted(glob.glob(os.path.join(tab_root, "**", "*.json"), recursive=True))
-                  jsons = [p for p in jsons if os.path.basename(p).lower() != "songs.json"]
-                  if not jsons:
-                      raise FileNotFoundError("No song .json files found inside tab/")
-                  chosen_json = jsons[0]
-
-              song_dir = os.path.dirname(chosen_json)
-              audio_list = sorted(
-                  glob.glob(os.path.join(song_dir, "*.mp3"))
-                  + glob.glob(os.path.join(song_dir, "*.wav"))
-                  + glob.glob(os.path.join(song_dir, "*.m4a"))
-              )
-              chosen_audio = audio_list[0] if audio_list else None
-              print("STRAYD_SELECTED_JSON:", chosen_json)
-              print("STRAYD_SELECTED_AUDIO:", chosen_audio)
-              return chosen_json, chosen_audio
+                  for val in node.values():
+                      if isinstance(val, (list, dict)):
+                          collect_notes(val, out)
 
           def load_events(json_path):
               with open(json_path, "r", encoding="utf-8") as f:
@@ -140,155 +152,198 @@ jobs:
               events = []
               collect_notes(data, events)
               if not events:
-                  raise ValueError(f"No note objects found in {json_path}")
-              events.sort(key=lambda x: x[0])
+                  raise ValueError(f"No note events found in {json_path}")
+              events.sort(key=lambda x: x["t"])
               print("STRAYD_NOTE_COUNT:", len(events))
               return events
 
-          def make_finger(name, rad, length, right_hand=False):
-              parent = bpy.data.objects.new(name, None)
-              bpy.context.scene.collection.objects.link(parent)
-              sign = -1.0 if not right_hand else 1.0
-              ratios = [0.44, 0.32, 0.24]
-              bends = [math.radians(34), math.radians(26), math.radians(16)]
-              ox, oz = 0.0, 0.022
-              for i, (r_len, bend) in enumerate(zip(ratios, bends)):
-                  seg_len = length * r_len
-                  bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=rad * (1.0 - i * 0.14), depth=seg_len)
-                  seg = bpy.context.active_object
-                  seg.parent = parent
-                  seg.rotation_euler = (0.0, sign * (math.radians(90) - bend), 0.0)
-                  ox += sign * (seg_len * 0.45)
-                  oz -= seg_len * 0.20
-                  seg.location = (ox, 0.0, max(0.004, oz))
-              bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=rad * 0.78)
-              tip = bpy.context.active_object
-              tip.parent = parent
-              tip.location = (0.0, 0.0, 0.003)
-              return parent
+          def draw_frame(t_now, events, song_title):
+              img = Image.new("RGB", (W, H), (14, 16, 22))
+              draw = ImageDraw.Draw(img)
 
-          def configure_video_output(scene, out_mp4):
-              scene.render.filepath = out_mp4
-              img = scene.render.image_settings
-              if hasattr(img, "media_type"):
-                  img.media_type = "VIDEO"
+              pad = 48 if W < H else 56
+              # Header
+              draw.text((pad, 38), song_title[:36], fill=(245, 247, 250), font=FONT_TITLE)
+              draw.text((pad, 92), f"MARTIN STRAYD  |  {t_now:05.2f}s", fill=(148, 163, 184), font=FONT_SUB)
+
+              if W < H:
+                  # Vertical layout (9:16): Top = Fretboard, Bottom = Scrolling Tab Highway
+                  fb_box = (pad, 155, W - pad, 860)
+                  tab_box = (pad, 910, W - pad, H - 150)
+                  callout_y = H - 115
               else:
-                  img.file_format = "FFMPEG"
-              scene.render.ffmpeg.format = "MPEG4"
-              scene.render.ffmpeg.codec = "H264"
-              scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
-              scene.render.ffmpeg.audio_codec = "AAC"
-              scene.render.ffmpeg.audio_bitrate = 192
+                  # Landscape layout (16:9): Top = Fretboard, Bottom = Scrolling Tab Highway
+                  fb_box = (pad, 145, W - pad, 540)
+                  tab_box = (pad, 575, W - pad, H - 105)
+                  callout_y = H - 78
+
+              # 1. Fretboard Panel
+              draw.rounded_rectangle(fb_box, radius=24, fill=(24, 27, 36), outline=(51, 65, 85), width=2)
+              fx0, fy0, fx1, fy1 = fb_box
+              neck_x0, neck_x1 = fx0 + 95, fx1 - 36
+              neck_y0, neck_y1 = fy0 + 55, fy1 - 45
+
+              # Nut bar
+              draw.rectangle((neck_x0 - 8, neck_y0 - 6, neck_x0 + 4, neck_y1 + 6), fill=(226, 232, 240))
+
+              # Frets & inlay dots
+              fret_w = (neck_x1 - neck_x0) / NUM_FRETS
+              inlay_frets = {3, 5, 7, 9, 15, 17}
+              for f in range(1, NUM_FRETS + 1):
+                  x = neck_x0 + f * fret_w
+                  draw.line((x, neck_y0 - 4, x, neck_y1 + 4), fill=(71, 85, 105), width=3)
+                  cx = x - fret_w * 0.5
+                  if f in inlay_frets:
+                      cy = (neck_y0 + neck_y1) * 0.5
+                      draw.ellipse((cx - 8, cy - 8, cx + 8, cy + 8), fill=(51, 65, 85))
+                  elif f == 12:
+                      cy1 = neck_y0 + (neck_y1 - neck_y0) * 0.33
+                      cy2 = neck_y0 + (neck_y1 - neck_y0) * 0.67
+                      draw.ellipse((cx - 8, cy1 - 8, cx + 8, cy1 + 8), fill=(51, 65, 85))
+                      draw.ellipse((cx - 8, cy2 - 8, cx + 8, cy2 + 8), fill=(51, 65, 85))
+                  if f in (1, 3, 5, 7, 9, 12, 15, 17):
+                      lbl = str(f)
+                      bbox = draw.textbbox((0, 0), lbl, font=FONT_FRET)
+                      draw.text((cx - (bbox[2] - bbox[0]) * 0.5, neck_y1 + 10), lbl, fill=(148, 163, 184), font=FONT_FRET)
+
+              # Strings (top visual string = high E4 at index 5, bottom = low E2 at index 0)
+              str_spacing = (neck_y1 - neck_y0) / 5.0
+              def string_y(s_idx):
+                  return neck_y1 - s_idx * str_spacing
+
+              for s_idx in range(6):
+                  sy = string_y(s_idx)
+                  thick = max(2, 6 - s_idx)
+                  draw.line((neck_x0, sy, neck_x1, sy), fill=(148, 163, 184), width=thick)
+                  draw.text((fx0 + 26, sy - 14), STRING_LABELS[s_idx], fill=STRING_COLORS[s_idx], font=FONT_FRET)
+
+              # Active notes on fretboard
+              active_notes = []
+              for ev in events:
+                  if ev["t"] <= t_now <= ev["t"] + ev["dur"]:
+                      active_notes.append(ev)
+                      sy = string_y(ev["s"])
+                      col = STRING_COLORS[ev["s"]]
+                      if ev["fret"] == 0:
+                          cx = neck_x0 - 2
+                          draw.ellipse((cx - 22, sy - 22, cx + 22, sy + 22), outline=col, width=5, fill=(14, 16, 22))
+                          txt = "0"
+                      else:
+                          f_clamped = min(NUM_FRETS, ev["fret"])
+                          cx = neck_x0 + (f_clamped - 0.5) * fret_w
+                          draw.ellipse((cx - 26, sy - 26, cx + 26, sy + 26), fill=col, outline=(255, 255, 255), width=3)
+                          txt = str(ev["fret"])
+                      bbox = draw.textbbox((0, 0), txt, font=FONT_NOTE)
+                      draw.text(
+                          (cx - (bbox[2] - bbox[0]) * 0.5, sy - (bbox[3] - bbox[1]) * 0.55),
+                          txt,
+                          fill=(10, 12, 16) if ev["fret"] > 0 else (255, 255, 255),
+                          font=FONT_NOTE,
+                      )
+
+              # 2. Scrolling Tab Highway Panel
+              draw.rounded_rectangle(tab_box, radius=24, fill=(24, 27, 36), outline=(51, 65, 85), width=2)
+              tx0, ty0, tx1, ty1 = tab_box
+              lane_x0, lane_x1 = tx0 + 95, tx1 - 36
+              lane_y0, lane_y1 = ty0 + 48, ty1 - 48
+              lane_spacing = (lane_y1 - lane_y0) / 5.0
+              playhead_x = lane_x0 + 110
+              lookahead_sec = 3.2
+              px_per_sec = (lane_x1 - playhead_x) / lookahead_sec
+
+              for s_idx in range(6):
+                  ly = lane_y1 - s_idx * lane_spacing
+                  draw.line((lane_x0, ly, lane_x1, ly), fill=(51, 65, 85), width=2)
+                  draw.text((tx0 + 26, ly - 14), STRING_LABELS[s_idx], fill=STRING_COLORS[s_idx], font=FONT_FRET)
+
+              # Playhead vertical line
+              draw.line((playhead_x, lane_y0 - 20, playhead_x, lane_y1 + 20), fill=(56, 189, 248), width=4)
+
+              for ev in events:
+                  dt = ev["t"] - t_now
+                  if -0.35 <= dt <= lookahead_sec:
+                      nx = playhead_x + dt * px_per_sec
+                      ny = lane_y1 - ev["s"] * lane_spacing
+                      is_hit = ev["t"] <= t_now <= ev["t"] + ev["dur"]
+                      col = STRING_COLORS[ev["s"]]
+                      r = 24 if is_hit else 20
+                      draw.rounded_rectangle(
+                          (nx - r, ny - r, nx + r, ny + r),
+                          radius=10,
+                          fill=col if is_hit else (30, 41, 59),
+                          outline=(255, 255, 255) if is_hit else col,
+                          width=3,
+                      )
+                      txt = str(ev["fret"])
+                      bbox = draw.textbbox((0, 0), txt, font=FONT_NOTE)
+                      draw.text(
+                          (nx - (bbox[2] - bbox[0]) * 0.5, ny - (bbox[3] - bbox[1]) * 0.55),
+                          txt,
+                          fill=(10, 12, 16) if is_hit else (248, 250, 252),
+                          font=FONT_NOTE,
+                      )
+
+              # 3. Bottom Active Note Readout
+              if active_notes:
+                  summary = "   |   ".join(f"{STRING_LABELS[n['s']]} Fret {n['fret']}" for n in active_notes[:4])
+                  draw.text((pad, callout_y), f"PLAYING:  {summary}", fill=(56, 189, 248), font=FONT_BADGE)
+              else:
+                  draw.text((pad, callout_y), "PLAYING:  —", fill=(100, 116, 139), font=FONT_BADGE)
+
+              return img
 
           def main():
-              json_path, audio_path = find_song_files()
+              json_path, audio_path, song_title = find_song_files()
               events = load_events(json_path)
 
-              bpy.ops.wm.read_factory_settings(use_empty=True)
-              scene = bpy.context.scene
+              total_frames = max(1, int(round(CLIP_DURATION * FPS)))
+              out_mp4 = os.path.abspath("render_out/STRAYD_TAB_VIDEO.mp4")
 
-              fb_len = abs(fret_y(FRETS)) + 0.015
-              bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, -fb_len * 0.5, -0.003))
-              fb = bpy.context.active_object
-              fb.scale = (NUT_W * 1.18, fb_len, 0.006)
-
-              bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=0.195, depth=0.09, location=(0.0, -0.58, -0.052))
-              body = bpy.context.active_object
-              body.scale = (1.02, 1.18, 1.0)
-
-              for f in range(1, FRETS + 1):
-                  fy = fret_y(f)
-                  bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.0007, depth=NUT_W * 1.1, location=(0.0, fy, 0.0005))
-                  bpy.context.active_object.rotation_euler = (0, math.radians(90), 0)
-
-              for idx in range(6):
-                  x_n, x_b = string_x(idx, 0.0), string_x(idx, -SCALE_LEN)
-                  bpy.ops.mesh.primitive_cylinder_add(
-                      vertices=10, radius=STRING_RADII[idx], depth=SCALE_LEN + 0.02,
-                      location=(0.5 * (x_n + x_b), -SCALE_LEN * 0.5, 0.0026)
-                  )
-                  bpy.context.active_object.rotation_euler = (math.radians(90), 0, 0)
-
-              left_fingers = {
-                  fid: make_finger(f"Left_{fid}", rad, ln, False)
-                  for fid, rad, ln in [(1, 0.0072, 0.068), (2, 0.0076, 0.074), (3, 0.0071, 0.069), (4, 0.0062, 0.056)]
-              }
-              right_fingers = {
-                  tag: make_finger(f"Right_{tag}", rad, ln, True)
-                  for tag, rad, ln in [("p", 0.0085, 0.055), ("i", 0.0072, 0.068), ("m", 0.0075, 0.072), ("a", 0.0070, 0.066)]
-              }
-
-              scene.render.fps = FPS
-              start_f = max(1, int(round(CLIP_START * FPS)))
-              end_f = max(start_f + 1, int(round((CLIP_START + CLIP_DURATION) * FPS)))
-              scene.frame_start = start_f
-              scene.frame_end = end_f
-
-              for idx, (t_sec, s_idx, fret) in enumerate(events):
-                  fr = max(1, int(round(t_sec * FPS)))
-                  if fr < start_f - FPS or fr > end_f + FPS:
-                      continue
-                  if fret > 0:
-                      fid = 1 + (idx % 4)
-                      fy = fret_mid_y(fret)
-                      fx = string_x(s_idx, fy)
-                      lf = left_fingers[fid]
-                      lf.location = (fx, fy, 0.011)
-                      lf.keyframe_insert(data_path="location", frame=max(1, fr - 2))
-                      lf.location = (fx, fy, 0.0015)
-                      lf.keyframe_insert(data_path="location", frame=fr)
-                      lf.location = (fx, fy, 0.011)
-                      lf.keyframe_insert(data_path="location", frame=fr + 4)
-
-                  ptag = "p" if s_idx <= 2 else ("i" if s_idx == 3 else ("m" if s_idx == 4 else "a"))
-                  rf = right_fingers[ptag]
-                  px = string_x(s_idx, -0.505)
-                  rf.location = (px, -0.505, 0.011)
-                  rf.keyframe_insert(data_path="location", frame=max(1, fr - 2))
-                  rf.location = (px, -0.505, 0.002)
-                  rf.keyframe_insert(data_path="location", frame=fr)
-                  rf.location = (px, -0.505, 0.011)
-                  rf.keyframe_insert(data_path="location", frame=fr + 4)
-
-              bpy.ops.object.light_add(type="SUN", location=(0.4, -0.4, 1.2))
-              bpy.context.active_object.data.energy = 3.0
-
-              bpy.ops.object.camera_add(location=(0.14, -0.68, 0.25))
-              cam = bpy.context.active_object
-              cam.rotation_euler = (math.radians(58), math.radians(4), math.radians(22))
-              scene.camera = cam
-
+              cmd = [
+                  "ffmpeg", "-y",
+                  "-f", "rawvideo",
+                  "-vcodec", "rawvideo",
+                  "-s", f"{W}x{H}",
+                  "-pix_fmt", "rgb24",
+                  "-r", str(FPS),
+                  "-i", "-",
+              ]
               if audio_path and os.path.isfile(audio_path):
-                  if not scene.sequence_editor:
-                      scene.sequence_editor_create()
-                  scene.sequence_editor.sequences.new_sound(
-                      name="StraydAudio", filepath=audio_path, channel=1, frame_start=1
-                  )
+                  cmd += ["-ss", str(CLIP_START), "-t", str(CLIP_DURATION), "-i", audio_path, "-shortest"]
 
-              scene.render.engine = "BLENDER_WORKBENCH"
-              scene.render.resolution_x = RES_X
-              scene.render.resolution_y = RES_Y
-              scene.render.resolution_percentage = 100
+              cmd += [
+                  "-c:v", "libx264",
+                  "-preset", "fast",
+                  "-crf", "20",
+                  "-pix_fmt", "yuv420p",
+              ]
+              if audio_path and os.path.isfile(audio_path):
+                  cmd += ["-c:a", "aac", "-b:a", "192k"]
+              cmd.append(out_mp4)
 
-              out_mp4 = os.path.abspath("render_out/STRAYD_3D_RENDER.mp4")
-              configure_video_output(scene, out_mp4)
+              proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+              for f_idx in range(total_frames):
+                  t_now = CLIP_START + (f_idx / FPS)
+                  frame_img = draw_frame(t_now, events, song_title)
+                  proc.stdin.write(frame_img.tobytes())
 
-              bpy.ops.render.render(animation=True)
-              if not os.path.isfile(out_mp4):
-                  raise RuntimeError(f"Blender finished without creating {out_mp4}")
-              print("STRAYD_DONE_MP4:", out_mp4)
+              proc.stdin.close()
+              ret = proc.wait()
+              if ret != 0 or not os.path.isfile(out_mp4):
+                  raise RuntimeError(f"FFmpeg failed with exit code {ret}")
+              print("STRAYD_TAB_VIDEO_DONE:", out_mp4)
 
           if __name__ == "__main__":
               main()
           EOF
 
-          xvfb-run -a blender -b -P /tmp/render_strayd_3d.py
-          ls -lh render_out/STRAYD_3D_RENDER.mp4
+          python3 /tmp/render_tab_video.py
+          ls -lh render_out/STRAYD_TAB_VIDEO.mp4
 
-      - name: Upload rendered 3D MP4
+      - name: Upload tab & fretboard video
         uses: actions/upload-artifact@v7
         with:
-          name: strayd-3d-guitar-clip
-          path: render_out/STRAYD_3D_RENDER.mp4
+          name: strayd-tab-fretboard-video
+          path: render_out/STRAYD_TAB_VIDEO.mp4
           if-no-files-found: error
           retention-days: 14
