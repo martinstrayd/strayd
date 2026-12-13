@@ -1,0 +1,22 @@
+﻿name: Render Release Tab Videos
+on:
+  workflow_dispatch:
+    inputs:
+      start_index: { default: "0" }
+      batch_size: { default: "1" }
+      force: { default: "false" }
+permissions: { contents: write }
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core && pip install pillow numpy
+      - run: python scripts/batch_render_releases.py --manifest releases_manifest.json --output-dir dist/release_videos --state-file dist/rendered_songs.json --start "${{ inputs.start_index }}" --limit "${{ inputs.batch_size }}" $([ "${{ inputs.force }}" = "true" ] && echo "--force")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-tab-videos-${{ inputs.start_index }}
+          path: dist/release_videos/*.mp4
+          if-no-files-found: warn
