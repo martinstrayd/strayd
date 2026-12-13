@@ -1,0 +1,99 @@
+name: Transcribe Release Guitar Tabs
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "Optional single 11-char YouTube ID (leave empty to pull from @martinstrayd/releases)"
+        required: false
+        default: ""
+      start_index:
+        description: "Starting index in release IDs list (when video_id is empty)"
+        required: true
+        default: "0"
+      max_videos:
+        description: "How many release videos to process in this run"
+        required: true
+        default: "1"
+      review:
+        description: "Pass --review flag to agent-tab.py (true/false)"
+        required: true
+        default: "false"
+
+permissions:
+  contents: read
+
+jobs:
+  transcribe-tabs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout target repository
+        uses: actions/checkout@v4
+
+      - name: Install system tools (uv, ffmpeg, deno, yt-dlp)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg unzip curl
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          curl -fsSL https://deno.land/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.deno/bin" >> "$GITHUB_PATH"
+          uv tool install yt-dlp
+
+      - name: Checkout yt-guitar-tabs at pinned commit
+        run: |
+          git clone --no-checkout https://github.com/Robinnnnn/yt-guitar-tabs.git tab-source
+          git -C tab-source checkout --detach 489211f5b701eb31f7fa060e3b4f664decf98278
+
+      - name: Collect video IDs and run transcription
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$HOME/.deno/bin:$PATH"
+
+          run_guitar_tab() {
+            uv run --no-project --python 3.12 --with-requirements tab-source/runner/requirements.txt python tab-source/scripts/agent-tab.py "$@"
+          }
+
+          REVIEW_FLAG=""
+          if [ "${{ inputs.review }}" = "true" ]; then
+            REVIEW_FLAG="--review"
+          fi
+
+          if [ -n "${{ inputs.video_id }}" ]; then
+            printf '%s\n' "${{ inputs.video_id }}" > release_ids.txt
+            START=0
+            LIMIT=1
+          else
+            yt-dlp --flat-playlist --print "%(id)s" "https://www.youtube.com/@martinstrayd/releases" > release_ids.txt
+            START="${{ inputs.start_index }}"
+            LIMIT="${{ inputs.max_videos }}"
+          fi
+
+          mapfile -t IDS < release_ids.txt
+          END=$((START + LIMIT))
+          if [ "$END" -gt "${#IDS[@]}" ]; then
+            END="${#IDS[@]}"
+          fi
+
+          for ((i = START; i < END; i++)); do
+            VID="${IDS[$i]}"
+            [ -z "$VID" ] && continue
+            OUT_DIR="guitar-tab-$VID"
+            echo "=== [$i] Transcribing $VID -> $OUT_DIR ==="
+            if [ -n "$REVIEW_FLAG" ]; then
+              run_guitar_tab prepare --output "$OUT_DIR" --review -- "$VID" || true
+            else
+              run_guitar_tab prepare --output "$OUT_DIR" -- "$VID" || true
+            fi
+          done
+
+      - name: Upload tab outputs and work artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: guitar-tabs-${{ inputs.start_index }}-${{ inputs.max_videos }}
+          path: |
+            guitar-tab-*/final/*
+            guitar-tab-*/work/*
+            release_ids.txt
+          if-no-files-found: warn
