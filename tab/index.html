@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STRAYD — Synced Video &amp; Fretboard</title>
+  <title>STRAYD — Studio Guitar Tab &amp; Video Player</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --panel: #131822;
-      --panel-alt: #1a2130;
-      --border: #283347;
+      --bg: #090c12;
+      --surface: #111621;
+      --surface-2: #171e2c;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.35);
       --text: #f8fafc;
-      --muted: #cbd5e1;
+      --muted: #94a3b8;
       --accent: #38bdf8;
+      --accent-2: #818cf8;
       --s0: #f59e0b;
       --s1: #ef4444;
       --s2: #ec4899;
@@ -22,178 +24,249 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      background: radial-gradient(circle at 50% 0%, #172033 0%, var(--bg) 65%);
+      background:
+        radial-gradient(ellipse 90% 45% at 50% -8%, rgba(56, 189, 248, 0.14), transparent 70%),
+        var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      line-height: 1.5;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
     }
 
     button:focus-visible,
     select:focus-visible,
     input:focus-visible,
     label.file-btn:focus-within {
-      outline: 3px solid var(--accent);
+      outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
-    header {
+    .topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 20px;
-      background: rgba(19, 24, 34, 0.96);
+      padding: 12px 24px;
+      background: rgba(13, 17, 26, 0.88);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-    }
-    .brand-badge {
-      background: linear-gradient(135deg, #38bdf8, #818cf8);
-      color: #090d16;
-      font-weight: 800;
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      padding: 5px 9px;
-      border-radius: 6px;
-    }
-    .brand h1 {
-      font-size: 17px;
-      font-weight: 700;
+      gap: 12px;
     }
 
-    .controls-bar {
+    .logo {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #070b12;
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      padding: 5px 10px;
+      border-radius: 7px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .status-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .toolbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
 
-    label.ctrl-label {
-      font-size: 13px;
+    .ctrl-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px 8px;
+    }
+
+    .ctrl-group label {
+      font-size: 12px;
       font-weight: 600;
       color: var(--muted);
     }
 
     select, button, .file-btn {
-      background: var(--panel-alt);
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 11px;
+      padding: 7px 12px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
-    button.primary {
-      background: var(--accent);
-      color: #08101c;
-      border-color: var(--accent);
+
+    .ctrl-group select {
+      background: transparent;
+      border: none;
+      padding: 3px 4px;
     }
+
+    select:hover, button:hover, .file-btn:hover {
+      border-color: rgba(148, 163, 184, 0.35);
+      background: #1f293d;
+    }
+
+    button.play-btn {
+      background: linear-gradient(135deg, var(--accent), #60a5fa);
+      color: #06101d;
+      border: none;
+      padding: 8px 16px;
+      font-weight: 800;
+    }
+
+    button.play-btn:hover {
+      filter: brightness(1.06);
+    }
+
     input[type="file"] { display: none; }
 
-    .container {
-      max-width: 1840px;
+    .stage-wrap {
+      max-width: 1520px;
       margin: 0 auto;
-      padding: 14px 20px 36px;
+      padding: 20px 24px 36px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    }
-
-    .media-hero {
-      display: grid;
-      grid-template-columns: minmax(360px, 640px) 1fr;
       gap: 16px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    @media (max-width: 1024px) {
-      .media-hero { grid-template-columns: 1fr; }
     }
 
-    .video-stage {
-      position: relative;
-      width: 100%;
-      background: #07090e;
-      border-radius: 12px;
-      overflow: hidden;
+    .deck-card {
+      background: linear-gradient(180deg, rgba(23, 30, 44, 0.72) 0%, rgba(17, 22, 33, 0.95) 100%);
       border: 1px solid var(--border);
-      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .top-deck {
+      display: grid;
+      grid-template-columns: minmax(340px, 540px) 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 960px) {
+      .top-deck { grid-template-columns: 1fr; }
+    }
+
+    .video-box {
+      background: #06080d;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
       display: flex;
       align-items: center;
       justify-content: center;
     }
+
     video {
       width: 100%;
       height: 100%;
-      background: #07090e;
       object-fit: contain;
+      background: #06080d;
     }
+
     .hidden { display: none !important; }
 
-    .sr-live-bar {
+    .monitor-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .monitor-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .monitor-note {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .monitor-detail {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .monitor-footer {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 10px 14px;
-      background: var(--panel-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 14px;
-    }
-    .sr-live-main {
-      font-weight: 700;
-      color: #ffffff;
-    }
-    .sr-live-next {
-      color: var(--muted);
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
       font-size: 13px;
-    }
-    .pill-status {
-      font-size: 12px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--muted);
     }
 
-    .transport {
+    .scrubber-row {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin: 10px 0 12px;
+      gap: 14px;
+      margin: 14px 0 16px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
     }
-    .transport input[type="range"] {
+
+    .scrubber-row input[type="range"] {
       flex: 1;
       accent-color: var(--accent);
       cursor: pointer;
+      height: 6px;
     }
-    .time-readout {
+
+    .clock {
       font-variant-numeric: tabular-nums;
       font-size: 13px;
+      font-weight: 600;
       color: var(--muted);
-      min-width: 112px;
+      min-width: 116px;
       text-align: right;
     }
 
@@ -201,65 +274,70 @@
       width: 100%;
       height: auto;
       display: block;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1px solid var(--border);
-      background: #0f131c;
+      background: #0c1018;
     }
 
-    .sequence-bar {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-    .note-chips {
+    .step-strip {
+      margin-top: 14px;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
     }
-    .note-step-btn {
-      background: var(--panel-alt);
+
+    .step-pill {
+      background: var(--surface-2);
       border: 1px solid var(--border);
+      color: var(--text);
       border-radius: 8px;
-      padding: 5px 9px;
+      padding: 5px 10px;
       font-size: 12px;
       font-weight: 600;
-      color: var(--text);
       cursor: pointer;
     }
-    .note-step-btn[aria-current="true"] {
+
+    .step-pill[aria-current="true"] {
       background: var(--accent);
-      color: #08101c;
+      color: #06101d;
       border-color: var(--accent);
     }
   </style>
 </head>
 <body>
 
-<header role="banner">
+<header class="topbar" role="banner">
   <div class="brand">
-    <span class="brand-badge" aria-hidden="true">STRAYD</span>
-    <h1 id="songTitleHeading">strayd — Synced Video &amp; Fretboard</h1>
+    <span class="logo" aria-hidden="true">STRAYD</span>
+    <h1 class="brand-title" id="songTitleHeading">strayd</h1>
+    <span class="status-pill" id="mediaStatusBadge" role="status" aria-live="polite">Loading strayd...</span>
   </div>
 
-  <div class="controls-bar" role="region" aria-label="Player controls">
-    <button id="playPauseBtn" type="button" class="primary">Play</button>
+  <div class="toolbar" role="region" aria-label="Playback and source controls">
+    <button id="playPauseBtn" type="button" class="play-btn">Play</button>
 
-    <label for="songFolderSelect" class="ctrl-label">Folder</label>
-    <select id="songFolderSelect" aria-label="Select song folder">
-      <option value="strayd">strayd</option>
-    </select>
+    <div class="ctrl-group">
+      <label for="songFolderSelect">Song</label>
+      <select id="songFolderSelect" aria-label="Select song folder">
+        <option value="strayd">strayd</option>
+      </select>
+    </div>
 
-    <label for="noteFilterSelect" class="ctrl-label">Notes</label>
-    <select id="noteFilterSelect" aria-label="Filter detected notes">
-      <option value="main">Main notes (strength &ge; 0.45)</option>
-      <option value="all">All detected notes</option>
-    </select>
+    <div class="ctrl-group">
+      <label for="noteFilterSelect">Notes</label>
+      <select id="noteFilterSelect" aria-label="Filter notes">
+        <option value="main">Main notes</option>
+        <option value="all">All notes</option>
+      </select>
+    </div>
 
-    <label for="audioModeSelect" class="ctrl-label">Audio</label>
-    <select id="audioModeSelect" aria-label="Select audio mode">
-      <option value="video">Video audio only (no synth)</option>
-      <option value="soft">Soft note chime</option>
-    </select>
+    <div class="ctrl-group">
+      <label for="audioModeSelect">Audio</label>
+      <select id="audioModeSelect" aria-label="Audio mode">
+        <option value="video">Video only</option>
+        <option value="soft">Soft chime</option>
+      </select>
+    </div>
 
     <label class="file-btn">
       Load files
@@ -268,39 +346,40 @@
   </div>
 </header>
 
-<main class="container" role="main">
-  <section class="card" aria-labelledby="stageHeading">
-    <h2 id="stageHeading" class="hidden">Synced Video, Fretboard and Passing Notes</h2>
+<main class="stage-wrap" role="main">
+  <section class="deck-card" aria-labelledby="stageHeading">
+    <h2 id="stageHeading" class="hidden">Video, Fretboard and Note Track</h2>
 
-    <div class="media-hero">
-      <div class="video-stage">
+    <div class="top-deck">
+      <div class="video-box">
         <video id="stageVideo" controls playsinline preload="metadata"></video>
-        <div id="noMediaHint" class="hidden" style="padding:20px;text-align:center;color:#e2e8f0;font-size:14px;">
-          Video file was not found at this path. Use <strong>Load files</strong> to select <code>strayd.mp4</code> and <code>notes.json</code>.
+        <div id="noMediaHint" class="hidden" style="padding:20px;text-align:center;color:#cbd5e1;font-size:13px;">
+          Select files with <strong>Load files</strong> or place <code>strayd.mp4</code> and <code>notes.json</code> in <code>tab/strayd/</code>.
         </div>
       </div>
 
-      <div class="sr-live-bar" aria-live="polite" aria-atomic="true">
+      <div class="monitor-box" aria-live="polite" aria-atomic="true">
         <div>
-          <span class="pill-status" id="mediaStatusBadge" role="status">Starting strayd...</span>
-          <div class="sr-live-main" id="nowNotesText" style="margin-top:6px;">None</div>
-          <div class="sr-live-next" id="nowInstructionText" style="margin-top:2px;">Press Play or Spacebar to start.</div>
-          <div class="sr-live-next" id="upNextText" style="margin-top:6px;">Up next: None</div>
+          <div class="monitor-kicker">Current Fret &amp; Note</div>
+          <div class="monitor-note" id="nowNotesText">—</div>
+          <div class="monitor-detail" id="nowInstructionText" style="margin-top:6px;">Press Play or Spacebar to begin.</div>
+        </div>
+        <div class="monitor-footer">
+          <span id="upNextText">Up next: —</span>
+          <span id="noteCountLabel">0 notes</span>
         </div>
       </div>
     </div>
 
-    <div class="transport">
-      <label for="seekSlider" class="ctrl-label">Seek</label>
+    <div class="scrubber-row">
+      <label for="seekSlider" class="hidden">Timeline position</label>
       <input type="range" id="seekSlider" aria-label="Timeline position in seconds" min="0" max="25" step="0.01" value="0" />
-      <div class="time-readout" id="timeDisplay">00:00.0 / 00:00.0</div>
+      <div class="clock" id="timeDisplay">00:00.0 / 00:00.0</div>
     </div>
 
-    <canvas id="fretboardCanvas" width="1600" height="680" aria-label="Full guitar fretboard and scrolling passing notes"></canvas>
+    <canvas id="fretboardCanvas" width="1520" height="620" aria-label="Guitar neck and scrolling note highway"></canvas>
 
-    <div class="sequence-bar" aria-label="Nearby notes">
-      <div class="note-chips" id="nearbyNotesList"></div>
-    </div>
+    <div class="step-strip" id="nearbyNotesList" aria-label="Upcoming notes jump bar"></div>
   </section>
 </main>
 
@@ -337,6 +416,7 @@
   const noteFilterSelect = document.getElementById("noteFilterSelect");
   const songTitleHeading = document.getElementById("songTitleHeading");
   const mediaStatusBadge = document.getElementById("mediaStatusBadge");
+  const noteCountLabel = document.getElementById("noteCountLabel");
   const stageVideo = document.getElementById("stageVideo");
   const noMediaHint = document.getElementById("noMediaHint");
   const seekSlider = document.getElementById("seekSlider");
@@ -439,20 +519,18 @@
   function rebuildFilteredEvents() {
     if (!rawJsonData) return;
     events = parseNotesJson(rawJsonData, noteFilterMode);
+    noteCountLabel.textContent = `${events.length} ${noteFilterMode === "main" ? "main" : "total"} notes`;
     triggeredIds.clear();
     lastAnnouncedKey = "";
     lastNearbyKey = "";
-    const label = noteFilterMode === "main"
-      ? `${events.length} main notes`
-      : `${events.length} total notes`;
-    mediaStatusBadge.textContent = hasVideo ? `Synced video · ${label}` : label;
+    mediaStatusBadge.textContent = hasVideo ? "Synced" : "Ready";
     updateReadout();
     drawVisualizer();
   }
 
   function applyNotes(jsonData, title) {
     rawJsonData = jsonData;
-    if (title) songTitleHeading.textContent = `${title} — Synced Video & Fretboard`;
+    if (title) songTitleHeading.textContent = title;
     rebuildFilteredEvents();
 
     const lastEnd = events.length ? events[events.length - 1].t + events[events.length - 1].dur + 0.8 : 25;
@@ -485,9 +563,9 @@
     windowSlice.forEach(ev => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "note-step-btn";
+      btn.className = "step-pill";
       btn.setAttribute("aria-current", activeIds.has(ev.id) ? "true" : "false");
-      btn.textContent = `${ev.t.toFixed(1)}s · ${ev.noteName} (F${ev.fret} · ${STRING_NAMES[ev.s]})`;
+      btn.textContent = `${ev.t.toFixed(1)}s · ${ev.noteName} · F${ev.fret} (${STRING_NAMES[ev.s]})`;
       btn.addEventListener("click", () => seekTo(ev.t));
       nearbyNotesList.appendChild(btn);
     });
@@ -502,7 +580,7 @@
     if (active.length > 0) {
       const sortedActive = [...active].sort((a, b) => b.strength - a.strength);
       const primary = sortedActive[0];
-      const summary = `${primary.noteName}, fret ${primary.fret}, ${STRING_NUMBERS[primary.s]}`;
+      const summary = `${primary.noteName} · Fret ${primary.fret} · ${STRING_NUMBERS[primary.s]}`;
 
       if (summary !== lastAnnouncedKey) {
         lastAnnouncedKey = summary;
@@ -513,13 +591,13 @@
       }
     } else if (lastAnnouncedKey !== "none") {
       lastAnnouncedKey = "none";
-      nowNotesText.textContent = "None";
+      nowNotesText.textContent = "—";
       nowInstructionText.textContent = isPlaying ? "Playing..." : "Paused.";
     }
 
     upNextText.textContent = upcomingList.length
-      ? "Up next: " + upcomingList.map(u => `${u.noteName}, fret ${u.fret} on ${STRING_NAMES[u.s]}`).join("; ")
-      : "Up next: None";
+      ? "Up next: " + upcomingList.map(u => `${u.noteName} F${u.fret} (${STRING_NAMES[u.s]})`).join(" · ")
+      : "Up next: —";
 
     updateNearbyChips(activeIds);
   }
@@ -529,52 +607,54 @@
     const H = canvas.height;
     ctx.clearRect(0, 0, W, H);
 
-    const fbX = 124, fbY = 56, fbW = W - 160, fbH = 274;
-    ctx.fillStyle = "#d6c29f";
+    // Studio fretboard
+    const fbX = 120, fbY = 48, fbW = W - 152, fbH = 248;
+    ctx.fillStyle = "#1c2436";
     ctx.beginPath();
-    ctx.roundRect(fbX - 6, fbY - 6, fbW + 12, fbH + 12, 12);
+    ctx.roundRect(fbX - 6, fbY - 6, fbW + 12, fbH + 12, 14);
     ctx.fill();
 
     const woodGrad = ctx.createLinearGradient(fbX, fbY, fbX, fbY + fbH);
-    woodGrad.addColorStop(0, "#3d1d14");
-    woodGrad.addColorStop(0.5, "#52271b");
-    woodGrad.addColorStop(1, "#33160f");
+    woodGrad.addColorStop(0, "#3a1b13");
+    woodGrad.addColorStop(0.5, "#54271c");
+    woodGrad.addColorStop(1, "#2f150e");
     ctx.fillStyle = woodGrad;
     ctx.fillRect(fbX, fbY, fbW, fbH);
 
-    ctx.fillStyle = "#f8fafc";
-    ctx.fillRect(fbX - 7, fbY - 4, 9, fbH + 8);
+    // Nut
+    ctx.fillStyle = "#f1f5f9";
+    ctx.fillRect(fbX - 6, fbY, 8, fbH);
 
     const fretW = fbW / NUM_FRETS;
     const singleDots = new Set([3, 5, 7, 9, 15, 17]);
-    ctx.font = "bold 16px sans-serif";
+    ctx.font = "600 14px Inter, sans-serif";
     ctx.textAlign = "center";
 
     for (let f = 1; f <= NUM_FRETS; f++) {
       const fx = fbX + f * fretW;
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.55)";
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(fx, fbY);
       ctx.lineTo(fx, fbY + fbH);
       ctx.stroke();
 
       const cx = fx - fretW * 0.5;
-      ctx.fillStyle = "rgba(241, 245, 249, 0.85)";
+      ctx.fillStyle = "rgba(248, 250, 252, 0.45)";
       if (singleDots.has(f)) {
         ctx.beginPath();
-        ctx.arc(cx, fbY + fbH * 0.5, 8, 0, Math.PI * 2);
+        ctx.arc(cx, fbY + fbH * 0.5, 7, 0, Math.PI * 2);
         ctx.fill();
       } else if (f === 12) {
         ctx.beginPath();
-        ctx.arc(cx, fbY + fbH * 0.32, 8, 0, Math.PI * 2);
-        ctx.arc(cx, fbY + fbH * 0.68, 8, 0, Math.PI * 2);
+        ctx.arc(cx, fbY + fbH * 0.32, 7, 0, Math.PI * 2);
+        ctx.arc(cx, fbY + fbH * 0.68, 7, 0, Math.PI * 2);
         ctx.fill();
       }
 
       if ([1, 3, 5, 7, 9, 12, 15, 17].includes(f)) {
-        ctx.fillStyle = "#cbd5e1";
-        ctx.fillText(String(f), cx, fbY + fbH + 24);
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(String(f), cx, fbY + fbH + 22);
       }
     }
 
@@ -582,17 +662,17 @@
     const strY = s => fbY + fbH - s * strGap;
     for (let s = 0; s < 6; s++) {
       const y = strY(s);
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.lineWidth = Math.max(1.8, 5.2 - s * 0.6);
+      ctx.strokeStyle = "rgba(248, 250, 252, 0.78)";
+      ctx.lineWidth = Math.max(1.6, 4.6 - s * 0.55);
       ctx.beginPath();
       ctx.moveTo(fbX - 4, y);
       ctx.lineTo(fbX + fbW, y);
       ctx.stroke();
 
       ctx.fillStyle = STRING_COLORS[s];
-      ctx.font = "bold 16px sans-serif";
+      ctx.font = "700 15px Inter, sans-serif";
       ctx.textAlign = "right";
-      ctx.fillText(STRING_NAMES[s], fbX - 28, y + 6);
+      ctx.fillText(STRING_NAMES[s], fbX - 24, y + 5);
     }
 
     const active = events.filter(ev => ev.t <= currentTime && currentTime <= ev.t + ev.dur);
@@ -604,40 +684,41 @@
 
       ctx.fillStyle = STRING_COLORS[ev.s];
       ctx.beginPath();
-      ctx.arc(x, y, 22, 0, Math.PI * 2);
+      ctx.arc(x, y, 21, 0, Math.PI * 2);
       ctx.fill();
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2.5;
       ctx.strokeStyle = "#ffffff";
       ctx.stroke();
 
-      ctx.fillStyle = "#090d16";
-      ctx.font = "bold 16px sans-serif";
+      ctx.fillStyle = "#070b12";
+      ctx.font = "800 15px Inter, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(String(ev.fret), x, y + 6);
+      ctx.fillText(String(ev.fret), x, y + 5);
 
-      const labelY = Math.max(24, y - 28);
+      const labelY = Math.max(22, y - 26);
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 15px sans-serif";
+      ctx.font = "700 14px Inter, sans-serif";
       ctx.fillText(ev.noteName, x, labelY);
     });
 
-    const tabX = 124, tabY = 384, tabW = W - 160, tabH = 270;
-    ctx.fillStyle = "#141a26";
+    // Note highway
+    const tabX = 120, tabY = 342, tabW = W - 152, tabH = 250;
+    ctx.fillStyle = "#111724";
     ctx.beginPath();
-    ctx.roundRect(tabX, tabY, tabW, tabH, 12);
+    ctx.roundRect(tabX, tabY, tabW, tabH, 14);
     ctx.fill();
 
     const laneTop = tabY + 24;
     const laneBottom = tabY + tabH - 24;
     const laneGap = (laneBottom - laneTop) / 5;
     const laneY = s => laneBottom - s * laneGap;
-    const playheadX = tabX + 135;
+    const playheadX = tabX + 130;
     const lookahead = 4.0;
-    const pxPerSec = (tabW - 155) / lookahead;
+    const pxPerSec = (tabW - 150) / lookahead;
 
     for (let s = 0; s < 6; s++) {
       const y = laneY(s);
-      ctx.strokeStyle = "#293548";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(tabX + 12, y);
@@ -645,16 +726,16 @@
       ctx.stroke();
 
       ctx.fillStyle = STRING_COLORS[s];
-      ctx.font = "bold 15px sans-serif";
+      ctx.font = "700 14px Inter, sans-serif";
       ctx.textAlign = "right";
-      ctx.fillText(STRING_NAMES[s], tabX - 28, y + 5);
+      ctx.fillText(STRING_NAMES[s], tabX - 24, y + 5);
     }
 
     ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 3.5;
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(playheadX, tabY + 8);
-    ctx.lineTo(playheadX, tabY + tabH - 8);
+    ctx.moveTo(playheadX, tabY + 10);
+    ctx.lineTo(playheadX, tabY + tabH - 10);
     ctx.stroke();
 
     events.forEach(ev => {
@@ -664,18 +745,18 @@
       const ny = laneY(ev.s);
       const isHit = ev.t <= currentTime && currentTime <= ev.t + ev.dur;
 
-      ctx.fillStyle = isHit ? STRING_COLORS[ev.s] : "#1e293b";
+      ctx.fillStyle = isHit ? STRING_COLORS[ev.s] : "#1a2334";
       ctx.strokeStyle = isHit ? "#ffffff" : STRING_COLORS[ev.s];
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(nx - 36, ny - 14, 72, 28, 8);
+      ctx.roundRect(nx - 36, ny - 13, 72, 26, 8);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = isHit ? "#090d16" : "#f8fafc";
-      ctx.font = "bold 14px sans-serif";
+      ctx.fillStyle = isHit ? "#070b12" : "#f8fafc";
+      ctx.font = "700 13px Inter, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(`${ev.fret}·${ev.noteName}`, nx, ny + 5);
+      ctx.fillText(`${ev.fret}·${ev.noteName}`, nx, ny + 4);
     });
   }
 
@@ -783,9 +864,7 @@
               durationSec = stageVideo.duration;
               seekSlider.max = durationSec.toFixed(2);
             }
-            mediaStatusBadge.textContent = loadedJson
-              ? `Synced video · ${events.length} ${noteFilterMode === "main" ? "main" : "total"} notes`
-              : `${folder} video ready`;
+            mediaStatusBadge.textContent = loadedJson ? "Synced" : "Video ready";
             updateReadout();
             drawVisualizer();
           }, { once: true });
@@ -795,9 +874,7 @@
     }
 
     if (!hasVideo) {
-      mediaStatusBadge.textContent = loadedJson
-        ? `${events.length} notes loaded`
-        : `Folder ${folder} selected`;
+      mediaStatusBadge.textContent = loadedJson ? "Notes ready" : folder;
     }
   }
 
@@ -830,7 +907,7 @@
             durationSec = stageVideo.duration;
             seekSlider.max = durationSec.toFixed(2);
           }
-          mediaStatusBadge.textContent = `Synced video · ${events.length} notes`;
+          mediaStatusBadge.textContent = "Synced";
           updateReadout();
           drawVisualizer();
         };
@@ -842,7 +919,7 @@
             const title = (parsed.source || file.name).replace(/\.[^.]+$/, "");
             applyNotes(parsed, title);
           } catch (err) {
-            mediaStatusBadge.textContent = "Invalid JSON: " + err.message;
+            mediaStatusBadge.textContent = "Invalid JSON";
           }
         };
         reader.readAsText(file);
