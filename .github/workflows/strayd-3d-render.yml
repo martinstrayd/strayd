@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       song_folder:
-        description: "Folder inside tab/ (leave blank to auto-pick next song folder with a .json)"
+        description: "Folder inside tab/ (e.g. kundacafe-martin-strayd-singles, or leave blank for first)"
         required: false
         default: ""
       clip_start_sec:
@@ -16,11 +16,15 @@ on:
         required: true
         default: "15.0"
       aspect_ratio:
-        description: "9:16 (mobile) or 16:9 (PC)"
+        description: "16:9 (PC widescreen) or 9:16 (mobile/Shorts)"
         required: true
         default: "9:16"
+      youtube_url:
+        description: "Optional YouTube URL (overrides tab/<folder>/youtube.txt if set)"
+        required: false
+        default: ""
       audio_source:
-        description: "auto (use song folder audio/mp4 if present, else synth+placeholder) | folder_mp4 | folder_audio | synth | silent_placeholder"
+        description: "auto | folder_media | youtube | synth | silent_placeholder"
         required: true
         default: "auto"
 
@@ -33,11 +37,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install FFmpeg, Pillow, and NumPy
+      - name: Install FFmpeg, Pillow, NumPy, and yt-dlp
         run: |
           set -e
           sudo apt-get update
-          sudo apt-get install -y ffmpeg python3-pil python3-numpy
+          sudo apt-get install -y ffmpeg python3-pil python3-numpy python3-pip
+          pip install --break-system-packages -U yt-dlp || true
 
       - name: Render realistic guitar stage visualizer from notes.json
         env:
@@ -45,6 +50,7 @@ jobs:
           CLIP_START: ${{ inputs.clip_start_sec }}
           CLIP_DURATION: ${{ inputs.clip_duration_sec }}
           ASPECT_RATIO: ${{ inputs.aspect_ratio }}
+          YOUTUBE_URL: ${{ inputs.youtube_url }}
           AUDIO_SOURCE: ${{ inputs.audio_source }}
         run: |
           set -e
@@ -65,6 +71,7 @@ jobs:
           CLIP_START = float(os.environ.get("CLIP_START", "0.0"))
           CLIP_DURATION = float(os.environ.get("CLIP_DURATION", "15.0"))
           ASPECT = os.environ.get("ASPECT_RATIO", "9:16").strip()
+          INPUT_YT_URL = os.environ.get("YOUTUBE_URL", "").strip()
           AUDIO_SOURCE = os.environ.get("AUDIO_SOURCE", "auto").strip().lower()
 
           FPS = 30
@@ -106,6 +113,18 @@ jobs:
           FONT_MUSICAL = load_font(20 if not IS_LANDSCAPE else 17, bold=True)
           FONT_BADGE = load_font(28 if not IS_LANDSCAPE else 23, bold=True)
 
+          def resolve_youtube_url(song_dir):
+              if INPUT_YT_URL:
+                  return INPUT_YT_URL
+              yt_txt = os.path.join(song_dir, "youtube.txt")
+              if os.path.isfile(yt_txt):
+                  with open(yt_txt, "r", encoding="utf-8") as f:
+                      for line in f:
+                          u = line.strip()
+                          if u and not u.startswith("#"):
+                              return u
+              return ""
+
           def find_song_files():
               tab_root = "tab"
               if SONG_FOLDER:
@@ -133,11 +152,13 @@ jobs:
               chosen_mp4 = mp4_files[0] if mp4_files else None
               chosen_audio = audio_files[0] if audio_files else None
               song_title = os.path.basename(song_dir).replace("_", " ").replace("-", " ")
+              yt_url = resolve_youtube_url(song_dir)
 
               print("STRAYD_SELECTED_JSON:", chosen_json)
               print("STRAYD_FOLDER_MP4:", chosen_mp4)
               print("STRAYD_FOLDER_AUDIO:", chosen_audio)
-              return chosen_json, chosen_mp4, chosen_audio, song_title, song_dir
+              print("STRAYD_YT_URL:", yt_url or "None")
+              return chosen_json, chosen_mp4, chosen_audio, song_title, song_dir, yt_url
 
           def collect_notes(node, out):
               if isinstance(node, list):
@@ -257,9 +278,26 @@ jobs:
                   wf.writeframes(pcm16.tobytes())
               print("STRAYD_AUDIO_WAV:", wav_path, "| SILENT:", silent)
 
+          def try_download_youtube_audio(url, out_wav):
+              if not url:
+                  return None
+              temp_prefix = "/tmp/strayd_yt"
+              cmd = [
+                  "yt-dlp",
+                  "-x",
+                  "--audio-format", "wav",
+                  "--no-playlist",
+                  "-o", f"{temp_prefix}.%(ext)s",
+                  url,
+              ]
+              res = subprocess.run(cmd, capture_output=True, text=True)
+              if res.returncode == 0 and os.path.isfile(out_wav):
+                  print("STRAYD_YT_AUDIO_OK:", out_wav)
+                  return out_wav
+              print("STRAYD_YT_AUDIO_WARN:", (res.stderr or res.stdout or "yt-dlp failed")[-300:])
+              return None
+
           def create_placeholder_mp4(song_dir, out_placeholder_mp4):
-              # Creates a placeholder .mp4 inside the song folder when none is present yet,
-              # so you have a ready slot to replace with your real .mp4 later.
               os.makedirs(song_dir, exist_ok=True)
               cmd = [
                   "ffmpeg", "-y",
@@ -273,27 +311,22 @@ jobs:
               print("STRAYD_CREATED_PLACEHOLDER_MP4:", out_placeholder_mp4)
 
           def build_stage_backdrop():
-              # Warm studio stage gradient + subtle wood-grain texture for the guitar neck
               yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
               cx, cy = W * 0.5, H * 0.36
               dist = np.sqrt(((xx - cx) / (W * 0.65)) ** 2 + ((yy - cy) / (H * 0.55)) ** 2)
               glow = np.clip(1.0 - dist * 0.72, 0.0, 1.0) ** 1.6
-
               r = 12 + glow * 42
               g = 14 + glow * 26
               b = 22 + glow * 24
               arr = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
-              base = Image.fromarray(arr, mode="RGB").filter(ImageFilter.GaussianBlur(radius=18))
-              return base
+              return Image.fromarray(arr, mode="RGB").filter(ImageFilter.GaussianBlur(radius=18))
 
           def build_rosewood_texture(w, h):
-              # Rich dark rosewood grain with subtle warm sheen
               yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
               grain1 = np.sin(yy * 0.19 + np.sin(xx * 0.015) * 4.2) * 0.5 + 0.5
               grain2 = np.sin(yy * 0.63 + xx * 0.008) * 0.5 + 0.5
               rng = np.random.default_rng(42)
               pores = rng.normal(0.0, 0.06, size=(h, w)).astype(np.float32)
-
               mix_g = np.clip(0.65 * grain1 + 0.35 * grain2 + pores, 0.0, 1.0)
               r = 46 + mix_g * 34
               g = 21 + mix_g * 15
@@ -301,33 +334,28 @@ jobs:
               wood = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
               return Image.fromarray(wood, mode="RGB").filter(ImageFilter.GaussianBlur(radius=1.2))
 
-          def draw_frame(t_now, events, song_title, backdrop, wood_patch, has_placeholder_slot):
+          def draw_frame(t_now, events, song_title, backdrop, wood_patch, media_status):
               img = backdrop.copy()
               draw = ImageDraw.Draw(img)
 
               pad = 44 if not IS_LANDSCAPE else 52
-              # Top header (safe from mobile/PC notches)
               draw.text((pad, 34), song_title[:42], fill=(248, 250, 252), font=FONT_TITLE)
-              status_tag = "PLACEHOLDER MP4 READY" if has_placeholder_slot else "MEDIA ACTIVE"
               draw.text(
                   (pad, 86),
-                  f"MARTIN STRAYD  |  {t_now:05.2f}s  |  {ASPECT}  |  {status_tag}",
+                  f"MARTIN STRAYD  |  {t_now:05.2f}s  |  {ASPECT}  |  {media_status}",
                   fill=(148, 163, 184),
                   font=FONT_SUB,
               )
 
               if not IS_LANDSCAPE:
-                  # 9:16 Mobile layout: Guitar neck upper-mid, de-crowded tab below, safe bottom margin
                   neck_outer = (pad, 145, W - pad, 845)
                   tab_outer = (pad, 885, W - pad, H - 175)
                   readout_y = H - 140
               else:
-                  # 16:9 PC layout: Guitar neck top, scrolling tab below, safe bottom margin
                   neck_outer = (pad, 135, W - pad, 520)
                   tab_outer = (pad, 550, W - pad, H - 125)
                   readout_y = H - 92
 
-              # --- 1. GUITAR NECK PANEL ---
               nx0, ny0, nx1, ny1 = neck_outer
               draw.rounded_rectangle(neck_outer, radius=26, fill=(18, 20, 28), outline=(71, 85, 105), width=2)
 
@@ -338,7 +366,6 @@ jobs:
               fb_w = max(100, fb_right - fb_left)
               fb_h = max(80, fb_bottom - fb_top)
 
-              # Maple/cream neck binding around rosewood fretboard
               draw.rounded_rectangle(
                   (fb_left - 6, fb_top - 6, fb_right + 6, fb_bottom + 6),
                   radius=12,
@@ -346,16 +373,12 @@ jobs:
               )
               wood_resized = wood_patch.resize((fb_w, fb_h))
               img.paste(wood_resized, (fb_left, fb_top))
-
-              # Bone/ivory nut on left edge of fretboard
               draw.rectangle((fb_left - 7, fb_top - 4, fb_left + 5, fb_bottom + 4), fill=(241, 245, 249))
 
-              # Metallic frets & pearloid inlays
               fret_w = fb_w / NUM_FRETS
               single_dots = {3, 5, 7, 9, 15, 17}
               for f in range(1, NUM_FRETS + 1):
                   fx = fb_left + f * fret_w
-                  # Shadow + metallic fret wire
                   draw.line((fx - 2, fb_top, fx - 2, fb_bottom), fill=(15, 23, 42), width=3)
                   draw.line((fx, fb_top, fx, fb_bottom), fill=(203, 213, 225), width=4)
                   draw.line((fx + 1, fb_top, fx + 1, fb_bottom), fill=(248, 250, 252), width=1)
@@ -377,19 +400,14 @@ jobs:
                       bb = draw.textbbox((0, 0), lbl, font=FONT_FRET)
                       draw.text((cx - (bb[2] - bb[0]) * 0.5, fb_bottom + 10), lbl, fill=(203, 213, 225), font=FONT_FRET)
 
-              # Strings (bottom = low E2 index 0, top = high E4 index 5)
               str_gap = fb_h / 5.0
               def str_y(s_idx):
                   return fb_bottom - s_idx * str_gap
 
-              active_notes = []
-              for ev in events:
-                  if ev["t"] <= t_now <= ev["t"] + ev["dur"]:
-                      active_notes.append(ev)
+              active_notes = [ev for ev in events if ev["t"] <= t_now <= ev["t"] + ev["dur"]]
 
               for s_idx in range(6):
                   base_y = str_y(s_idx)
-                  # Check if this string was plucked recently for subtle vibration
                   vib_amp = 0.0
                   for ev in events:
                       dt_pluck = t_now - ev["t"]
@@ -398,12 +416,10 @@ jobs:
 
                   sy = base_y + vib_amp
                   gauge = max(2, 6 - s_idx)
-                  # String shadow + wound/plain steel highlight
                   draw.line((fb_left - 6, sy + 2, fb_right, sy + 2), fill=(15, 23, 42), width=gauge)
                   draw.line((fb_left - 6, sy, fb_right, sy), fill=(226, 232, 240), width=gauge)
                   draw.text((nx0 + 24, base_y - 13), STRING_LABELS[s_idx], fill=STRING_COLORS[s_idx], font=FONT_FRET)
 
-              # Highlight fretted/open notes on the guitar neck + note names
               for ev in active_notes:
                   sy = str_y(ev["s"])
                   col = STRING_COLORS[ev["s"]]
@@ -432,7 +448,6 @@ jobs:
                       font=FONT_MUSICAL,
                   )
 
-              # --- 2. DE-CROWDED SCROLLING TAB LANE ---
               tx0, ty0, tx1, ty1 = tab_outer
               draw.rounded_rectangle(tab_outer, radius=26, fill=(18, 20, 28), outline=(71, 85, 105), width=2)
 
@@ -452,7 +467,6 @@ jobs:
 
               draw.line((playhead_x, lane_top - 14, playhead_x, lane_bottom + 14), fill=(56, 189, 248), width=4)
 
-              # Prevent overlapping pills along each string lane
               last_pill_x_per_string = [1e9] * 6
               visible_events = []
               for ev in events:
@@ -490,7 +504,6 @@ jobs:
                       font=FONT_MUSICAL,
                   )
 
-              # --- 3. SAFE BOTTOM ACTIVE NOTE BAR ---
               if active_notes:
                   unique_names = []
                   for n in active_notes:
@@ -505,41 +518,37 @@ jobs:
               return img
 
           def main():
-              json_path, folder_mp4, folder_audio, song_title, song_dir = find_song_files()
+              json_path, folder_mp4, folder_audio, song_title, song_dir, yt_url = find_song_files()
               events = load_events(json_path)
 
               placeholder_mp4 = os.path.join(song_dir, "strayd_placeholder.mp4")
-              has_placeholder = False
-              if not folder_mp4 and not folder_audio:
+              local_media = folder_mp4 or folder_audio
+              media_status = "MEDIA ACTIVE"
+              if not local_media and not yt_url:
                   create_placeholder_mp4(song_dir, placeholder_mp4)
-                  has_placeholder = True
+                  media_status = "PLACEHOLDER MP4 READY"
 
               wav_path = "/tmp/strayd_audio.wav"
+              yt_wav = try_download_youtube_audio(yt_url, "/tmp/strayd_yt.wav") if yt_url else None
+
               if AUDIO_SOURCE == "silent_placeholder":
                   make_audio_wav(events, wav_path, silent=True)
-                  audio_input = wav_path
-                  seek_start = "0.0"
-              elif AUDIO_SOURCE == "folder_mp4" and folder_mp4 and os.path.isfile(folder_mp4):
-                  audio_input = folder_mp4
-                  seek_start = str(CLIP_START)
-              elif AUDIO_SOURCE == "folder_audio" and folder_audio and os.path.isfile(folder_audio):
-                  audio_input = folder_audio
-                  seek_start = str(CLIP_START)
+                  audio_input, seek_start, media_status = wav_path, "0.0", "SILENT PLACEHOLDER"
+              elif AUDIO_SOURCE == "folder_media" and local_media and os.path.isfile(local_media):
+                  audio_input, seek_start, media_status = local_media, str(CLIP_START), "FOLDER MEDIA"
+              elif AUDIO_SOURCE == "youtube" and yt_wav:
+                  audio_input, seek_start, media_status = yt_wav, str(CLIP_START), "YOUTUBE AUDIO"
               elif AUDIO_SOURCE == "auto":
-                  if folder_mp4 and os.path.isfile(folder_mp4):
-                      audio_input = folder_mp4
-                      seek_start = str(CLIP_START)
-                  elif folder_audio and os.path.isfile(folder_audio):
-                      audio_input = folder_audio
-                      seek_start = str(CLIP_START)
+                  if local_media and os.path.isfile(local_media):
+                      audio_input, seek_start, media_status = local_media, str(CLIP_START), "FOLDER MEDIA"
+                  elif yt_wav:
+                      audio_input, seek_start, media_status = yt_wav, str(CLIP_START), "YOUTUBE AUDIO"
                   else:
                       make_audio_wav(events, wav_path, silent=False)
-                      audio_input = wav_path
-                      seek_start = "0.0"
+                      audio_input, seek_start = wav_path, "0.0"
               else:
                   make_audio_wav(events, wav_path, silent=False)
-                  audio_input = wav_path
-                  seek_start = "0.0"
+                  audio_input, seek_start = wav_path, "0.0"
 
               backdrop = build_stage_backdrop()
               wood_patch = build_rosewood_texture(640, 240)
@@ -575,7 +584,7 @@ jobs:
               proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
               for f_idx in range(total_frames):
                   t_now = CLIP_START + (f_idx / FPS)
-                  frame_img = draw_frame(t_now, events, song_title, backdrop, wood_patch, has_placeholder)
+                  frame_img = draw_frame(t_now, events, song_title, backdrop, wood_patch, media_status)
                   proc.stdin.write(frame_img.tobytes())
 
               proc.stdin.close()
