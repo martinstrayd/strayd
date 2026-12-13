@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STRAYD — Accessible Guitar Tab &amp; Video Player</title>
+  <title>STRAYD — Guitar Learning &amp; Synced Video Player</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -44,8 +44,8 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 14px 20px;
+      gap: 12px;
+      padding: 14px 22px;
       background: rgba(19, 24, 34, 0.96);
       border-bottom: 1px solid var(--border);
       position: sticky;
@@ -85,7 +85,7 @@
       color: var(--muted);
     }
 
-    select, button, .file-btn, a.dl-chip {
+    select, button, .file-btn {
       background: var(--panel-alt);
       color: var(--text);
       border: 1px solid var(--border);
@@ -93,7 +93,6 @@
       padding: 8px 12px;
       font-size: 13px;
       font-weight: 600;
-      text-decoration: none;
       cursor: pointer;
     }
     button.primary {
@@ -104,58 +103,30 @@
     input[type="file"] { display: none; }
 
     .container {
-      max-width: 1640px;
+      max-width: 1760px;
       margin: 0 auto;
-      padding: 18px 20px 40px;
-      display: grid;
-      grid-template-columns: 1fr 320px;
-      gap: 18px;
-    }
-    @media (max-width: 1180px) {
-      .container { grid-template-columns: 1fr; }
+      padding: 18px 22px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px;
+      padding: 18px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
 
-    .card-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      gap: 10px;
-    }
-    .card-title {
-      font-size: 13px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-    }
-    .pill-status {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-
-    .top-media-row {
+    .top-grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 14px;
-      margin-bottom: 14px;
+      grid-template-columns: minmax(320px, 460px) 1fr;
+      gap: 18px;
       align-items: stretch;
     }
-    @media (max-width: 900px) {
-      .top-media-row { grid-template-columns: 1fr; }
+    @media (max-width: 980px) {
+      .top-grid { grid-template-columns: 1fr; }
     }
 
     .video-stage {
@@ -165,7 +136,7 @@
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
-      aspect-ratio: 16 / 9;
+      aspect-ratio: 16 / 10;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -178,13 +149,20 @@
     }
     .hidden { display: none !important; }
 
-    .now-strip {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(129, 140, 248, 0.08));
+    .coach-panel {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(129, 140, 248, 0.07));
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 12px;
-      padding: 14px;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .coach-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
@@ -195,20 +173,28 @@
       color: var(--accent);
       text-transform: uppercase;
     }
+    .pill-status {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
     .now-notes {
-      font-size: 21px;
+      font-size: 24px;
       font-weight: 800;
       color: #ffffff;
-      min-height: 32px;
+      min-height: 34px;
     }
     .now-sub {
-      font-size: 14px;
+      font-size: 15px;
       color: #f1f5f9;
     }
     .up-next {
-      font-size: 13px;
+      font-size: 14px;
       color: var(--muted);
-      padding-top: 8px;
+      padding-top: 10px;
       border-top: 1px solid rgba(148, 163, 184, 0.25);
     }
 
@@ -216,7 +202,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 12px;
+      margin: 14px 0 14px;
     }
     .transport input[type="range"] {
       flex: 1;
@@ -225,9 +211,9 @@
     }
     .time-readout {
       font-variant-numeric: tabular-nums;
-      font-size: 13px;
+      font-size: 14px;
       color: var(--muted);
-      min-width: 115px;
+      min-width: 118px;
       text-align: right;
     }
 
@@ -240,58 +226,40 @@
       background: #0f131c;
     }
 
-    .side-section {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .mini-box {
+    .sequence-bar {
+      margin-top: 14px;
       background: var(--panel-alt);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
-      font-size: 13px;
-      color: #e2e8f0;
+      padding: 12px 14px;
     }
-    .mini-box h2 {
+    .sequence-title {
       font-size: 12px;
-      text-transform: uppercase;
+      font-weight: 800;
       letter-spacing: 0.08em;
+      text-transform: uppercase;
       color: var(--muted);
       margin-bottom: 8px;
     }
-    .string-legend {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-    .str-chip {
-      text-align: center;
-      padding: 6px 4px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      background: var(--panel);
-      border-bottom: 3px solid var(--c);
-    }
-    .bundle-links {
+    .note-chips {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
       gap: 6px;
-      margin-top: 8px;
     }
-    .tab-preview {
-      margin-top: 8px;
-      background: #0b0e14;
+    .note-step-btn {
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11px;
-      white-space: pre;
-      overflow-x: auto;
-      max-height: 190px;
-      color: #e2e8f0;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .note-step-btn[aria-current="true"] {
+      background: var(--accent);
+      color: #08101c;
+      border-color: var(--accent);
     }
   </style>
 </head>
@@ -300,16 +268,22 @@
 <header role="banner">
   <div class="brand">
     <span class="brand-badge" aria-hidden="true">STRAYD</span>
-    <h1 id="songTitleHeading">strayd — Guitar Tab &amp; Video Player</h1>
+    <h1 id="songTitleHeading">strayd — Synced Learning Player</h1>
   </div>
 
   <div class="controls-bar" role="region" aria-label="Player controls">
-    <label for="songFolderSelect" class="ctrl-label">Song folder</label>
+    <button id="playPauseBtn" type="button" class="primary">Play</button>
+
+    <label for="songFolderSelect" class="ctrl-label">Folder</label>
     <select id="songFolderSelect" aria-label="Select song folder">
       <option value="strayd">strayd</option>
     </select>
 
-    <button id="playPauseBtn" type="button" class="primary">Play</button>
+    <label for="noteFilterSelect" class="ctrl-label">Notes</label>
+    <select id="noteFilterSelect" aria-label="Filter detected notes">
+      <option value="main">Main notes (strength &ge; 0.45)</option>
+      <option value="all">All detected notes</option>
+    </select>
 
     <label for="audioModeSelect" class="ctrl-label">Audio</label>
     <select id="audioModeSelect" aria-label="Select audio mode">
@@ -326,12 +300,9 @@
 
 <main class="container" role="main">
   <section class="card" aria-labelledby="stageHeading">
-    <div class="card-header">
-      <h2 class="card-title" id="stageHeading">Synced Video, Fretboard &amp; Passing Notes</h2>
-      <span class="pill-status" id="mediaStatusBadge" role="status" aria-live="polite">Starting strayd...</span>
-    </div>
+    <h2 id="stageHeading" class="hidden">Synced Video, Fretboard and Passing Notes</h2>
 
-    <div class="top-media-row">
+    <div class="top-grid">
       <div class="video-stage">
         <video id="stageVideo" controls playsinline preload="metadata"></video>
         <div id="noMediaHint" class="hidden" style="padding:20px;text-align:center;color:#e2e8f0;font-size:14px;">
@@ -339,12 +310,14 @@
         </div>
       </div>
 
-      <div class="now-strip" aria-live="polite" aria-atomic="true">
-        <div>
-          <div class="now-label">Active Note and Fret</div>
-          <div class="now-notes" id="nowNotesText">None</div>
-          <div class="now-sub" id="nowInstructionText">Press Play or Spacebar to start.</div>
+      <div class="coach-panel" aria-live="polite" aria-atomic="true">
+        <div class="coach-meta-row">
+          <span class="now-label">Active Note and Fret</span>
+          <span class="pill-status" id="mediaStatusBadge" role="status">Starting strayd...</span>
         </div>
+
+        <div class="now-notes" id="nowNotesText">None</div>
+        <div class="now-sub" id="nowInstructionText">Press Play or Spacebar to start.</div>
         <div class="up-next" id="upNextText">Up next: None</div>
       </div>
     </div>
@@ -355,60 +328,48 @@
       <div class="time-readout" id="timeDisplay">00:00.0 / 00:00.0</div>
     </div>
 
-    <canvas id="fretboardCanvas" width="1400" height="620" aria-label="Guitar fretboard and passing notes display"></canvas>
+    <canvas id="fretboardCanvas" width="1500" height="650" aria-label="Full guitar fretboard and scrolling passing notes"></canvas>
+
+    <div class="sequence-bar" aria-label="Nearby notes timeline">
+      <div class="sequence-title" id="sequenceHeading">Nearby Notes (Click or press Enter to jump to timestamp)</div>
+      <div class="note-chips" id="nearbyNotesList"></div>
+    </div>
   </section>
-
-  <aside class="side-section" aria-label="Strings and song files">
-    <div class="card mini-box">
-      <h2>Guitar Strings (1 High E to 6 Low E)</h2>
-      <div class="string-legend">
-        <div class="str-chip" style="--c:var(--s0)">6 · E2</div>
-        <div class="str-chip" style="--c:var(--s1)">5 · A2</div>
-        <div class="str-chip" style="--c:var(--s2)">4 · D3</div>
-        <div class="str-chip" style="--c:var(--s3)">3 · G3</div>
-        <div class="str-chip" style="--c:var(--s4)">2 · B3</div>
-        <div class="str-chip" style="--c:var(--s5)">1 · E4</div>
-      </div>
-      <div style="margin-top:10px;font-size:13px;color:#e2e8f0;" id="noteCountLabel">0 notes loaded</div>
-    </div>
-
-    <div class="card mini-box">
-      <h2>Files in Folder</h2>
-      <div class="bundle-links" id="bundleLinksList">
-        <a class="dl-chip" id="dlMp4" href="strayd/strayd.mp4" download>strayd.mp4</a>
-        <a class="dl-chip" id="dlJson" href="strayd/notes.json" download>notes.json</a>
-        <a class="dl-chip" id="dlMid" href="strayd/performance.mid" download>performance.mid</a>
-        <a class="dl-chip" id="dlGp5" href="strayd/tab.gp5" download>tab.gp5</a>
-        <a class="dl-chip" id="dlTxt" href="strayd/tab.txt" download>tab.txt</a>
-      </div>
-      <div class="tab-preview hidden" id="tabTxtPreview" aria-label="ASCII tab text"></div>
-    </div>
-  </aside>
 </main>
 
 <script>
   const OPEN_STRING_MIDI = [40, 45, 50, 55, 59, 64];
   const STRING_NAMES = ["E2", "A2", "D3", "G3", "B3", "E4"];
-  const STRING_NUMBERS = ["6th string Low E2", "5th string A2", "4th string D3", "3rd string G3", "2nd string B3", "1st string High E4"];
+  const STRING_NUMBERS = [
+    "6th string Low E2",
+    "5th string A2",
+    "4th string D3",
+    "3rd string G3",
+    "2nd string B3",
+    "1st string High E4"
+  ];
   const STRING_COLORS = ["#f59e0b", "#ef4444", "#ec4899", "#a855f7", "#3b82f6", "#10b981"];
   const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   const NUM_FRETS = 17;
 
+  let rawJsonData = null;
   let events = [];
   let durationSec = 25;
   let currentTime = 0;
   let isPlaying = false;
   let hasVideo = false;
+  let noteFilterMode = "main";
   let audioMode = "video";
   let lastFrameTs = null;
   let triggeredIds = new Set();
   let lastAnnouncedKey = "";
+  let lastNearbyKey = "";
   let audioCtx = null;
 
   const songFolderSelect = document.getElementById("songFolderSelect");
+  const noteFilterSelect = document.getElementById("noteFilterSelect");
   const songTitleHeading = document.getElementById("songTitleHeading");
   const mediaStatusBadge = document.getElementById("mediaStatusBadge");
-  const noteCountLabel = document.getElementById("noteCountLabel");
   const stageVideo = document.getElementById("stageVideo");
   const noMediaHint = document.getElementById("noMediaHint");
   const seekSlider = document.getElementById("seekSlider");
@@ -419,7 +380,7 @@
   const nowNotesText = document.getElementById("nowNotesText");
   const nowInstructionText = document.getElementById("nowInstructionText");
   const upNextText = document.getElementById("upNextText");
-  const tabTxtPreview = document.getElementById("tabTxtPreview");
+  const nearbyNotesList = document.getElementById("nearbyNotesList");
   const canvas = document.getElementById("fretboardCanvas");
   const ctx = canvas.getContext("2d");
 
@@ -461,7 +422,7 @@
     osc.stop(now + Math.min(dur, 0.6));
   }
 
-  function parseNotesJson(jsonData) {
+  function parseNotesJson(jsonData, filterMode = "main") {
     const out = [];
     const evList = Array.isArray(jsonData?.events)
       ? jsonData.events
@@ -473,6 +434,9 @@
         const start = Number(n.start ?? n.time ?? ev.time ?? 0);
         const end = Number(n.end ?? start + 0.25);
         if (Number.isNaN(start)) return;
+
+        const strength = typeof n.strength === "number" ? n.strength : 1.0;
+        if (filterMode === "main" && strength < 0.45) return;
 
         const fret = Math.max(0, Math.min(24, parseInt(n.fret ?? 0, 10) || 0));
         const rawString = n.string ?? n.stringIndex ?? 1;
@@ -493,30 +457,44 @@
           s: sIdx,
           guitarString: guitarStringNum,
           fret,
+          strength,
           midi,
           noteName: midiToNoteName(midi)
         });
       });
     });
 
-    out.sort((a, b) => a.t - b.t);
+    out.sort((a, b) => a.t - b.t || b.strength - a.strength);
     out.forEach((item, idx) => { item.id = idx; });
     return out;
   }
 
+  function rebuildFilteredEvents() {
+    if (!rawJsonData) return;
+    events = parseNotesJson(rawJsonData, noteFilterMode);
+    triggeredIds.clear();
+    lastAnnouncedKey = "";
+    lastNearbyKey = "";
+    const label = noteFilterMode === "main"
+      ? `${events.length} main notes`
+      : `${events.length} total notes`;
+    mediaStatusBadge.textContent = hasVideo
+      ? `Synced video · ${label}`
+      : label;
+    updateReadout();
+    drawVisualizer();
+  }
+
   function applyNotes(jsonData, title) {
-    events = parseNotesJson(jsonData);
-    if (title) songTitleHeading.textContent = `${title} — Guitar Tab & Video Player`;
-    noteCountLabel.textContent = `${events.length} notes loaded`;
+    rawJsonData = jsonData;
+    if (title) songTitleHeading.textContent = `${title} — Synced Learning Player`;
+    rebuildFilteredEvents();
 
     const lastEnd = events.length ? events[events.length - 1].t + events[events.length - 1].dur + 0.8 : 25;
     durationSec = hasVideo && Number.isFinite(stageVideo.duration)
       ? stageVideo.duration
       : Math.max(5, lastEnd);
     seekSlider.max = durationSec.toFixed(2);
-    lastAnnouncedKey = "";
-    updateReadout();
-    drawVisualizer();
   }
 
   function seekTo(sec) {
@@ -531,35 +509,55 @@
     drawVisualizer();
   }
 
+  function updateNearbyChips(activeIds) {
+    const startIdx = Math.max(0, events.findIndex(ev => ev.t >= currentTime - 0.5));
+    const windowSlice = events.slice(startIdx, startIdx + 8);
+    const key = windowSlice.map(e => `${e.id}:${activeIds.has(e.id) ? 1 : 0}`).join("|");
+    if (key === lastNearbyKey) return;
+    lastNearbyKey = key;
+
+    nearbyNotesList.innerHTML = "";
+    windowSlice.forEach(ev => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "note-step-btn";
+      btn.setAttribute("aria-current", activeIds.has(ev.id) ? "true" : "false");
+      btn.textContent = `${ev.t.toFixed(1)}s · ${ev.noteName} (F${ev.fret} · ${STRING_NAMES[ev.s]})`;
+      btn.addEventListener("click", () => seekTo(ev.t));
+      nearbyNotesList.appendChild(btn);
+    });
+  }
+
   function updateReadout() {
     timeDisplay.textContent = `${formatTime(currentTime)} / ${formatTime(durationSec)}`;
     const active = events.filter(ev => ev.t <= currentTime && currentTime <= ev.t + ev.dur);
+    const activeIds = new Set(active.map(e => e.id));
     const upcomingList = events.filter(ev => ev.t > currentTime).slice(0, 2);
 
     if (active.length > 0) {
-      const summary = active
-        .slice(0, 2)
-        .map(n => `${n.noteName}, fret ${n.fret}, ${STRING_NUMBERS[n.s]}`)
-        .join(" and ");
+      // Prioritize highest-strength note first when multiple notes overlap
+      const sortedActive = [...active].sort((a, b) => b.strength - a.strength);
+      const primary = sortedActive[0];
+      const summary = `${primary.noteName}, fret ${primary.fret}, ${STRING_NUMBERS[primary.s]}`;
 
-      const key = summary;
-      if (key !== lastAnnouncedKey) {
-        lastAnnouncedKey = key;
+      if (summary !== lastAnnouncedKey) {
+        lastAnnouncedKey = summary;
         nowNotesText.textContent = summary;
-        nowInstructionText.textContent = active
-          .slice(0, 2)
-          .map(n => n.fret === 0 ? `Open ${STRING_NUMBERS[n.s]}` : `Fret ${n.fret} on ${STRING_NUMBERS[n.s]}`)
-          .join(", ");
+        nowInstructionText.textContent = primary.fret === 0
+          ? `Pick open ${STRING_NUMBERS[primary.s]}`
+          : `Press fret ${primary.fret} on ${STRING_NUMBERS[primary.s]}`;
       }
     } else if (lastAnnouncedKey !== "none") {
       lastAnnouncedKey = "none";
-      nowNotesText.textContent = "None";
+      nowNotesText.textContent = "—";
       nowInstructionText.textContent = isPlaying ? "Playing..." : "Paused.";
     }
 
     upNextText.textContent = upcomingList.length
       ? "Up next: " + upcomingList.map(u => `${u.noteName}, fret ${u.fret} on ${STRING_NAMES[u.s]}`).join("; ")
       : "Up next: None";
+
+    updateNearbyChips(activeIds);
   }
 
   function drawVisualizer() {
@@ -567,7 +565,8 @@
     const H = canvas.height;
     ctx.clearRect(0, 0, W, H);
 
-    const fbX = 104, fbY = 26, fbW = W - 136, fbH = 265;
+    // Top fretboard with safe top/left/bottom margins so nothing ever clips
+    const fbX = 120, fbY = 54, fbW = W - 156, fbH = 260;
     ctx.fillStyle = "#d6c29f";
     ctx.beginPath();
     ctx.roundRect(fbX - 6, fbY - 6, fbW + 12, fbH + 12, 12);
@@ -612,7 +611,7 @@
 
       if ([1, 3, 5, 7, 9, 12, 15, 17].includes(f)) {
         ctx.fillStyle = "#cbd5e1";
-        ctx.fillText(String(f), cx, fbY + fbH + 22);
+        ctx.fillText(String(f), cx, fbY + fbH + 24);
       }
     }
 
@@ -630,14 +629,14 @@
       ctx.fillStyle = STRING_COLORS[s];
       ctx.font = "bold 16px sans-serif";
       ctx.textAlign = "right";
-      ctx.fillText(STRING_NAMES[s], fbX - 18, y + 6);
+      ctx.fillText(STRING_NAMES[s], fbX - 28, y + 6);
     }
 
     const active = events.filter(ev => ev.t <= currentTime && currentTime <= ev.t + ev.dur);
     active.forEach(ev => {
       const y = strY(ev.s);
       const x = ev.fret === 0
-        ? fbX - 2
+        ? fbX + 18
         : fbX + (Math.min(NUM_FRETS, ev.fret) - 0.5) * fretW;
 
       ctx.fillStyle = STRING_COLORS[ev.s];
@@ -653,12 +652,15 @@
       ctx.textAlign = "center";
       ctx.fillText(String(ev.fret), x, y + 6);
 
+      // Keep note badge inside the top margin above the string
+      const labelY = Math.max(24, y - 28);
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 15px sans-serif";
-      ctx.fillText(ev.noteName, x, y - 27);
+      ctx.fillText(ev.noteName, x, labelY);
     });
 
-    const tabX = 104, tabY = 344, tabW = W - 136, tabH = 248;
+    // Bottom scrolling passing notes lane
+    const tabX = 120, tabY = 368, tabW = W - 156, tabH = 258;
     ctx.fillStyle = "#141a26";
     ctx.beginPath();
     ctx.roundRect(tabX, tabY, tabW, tabH, 12);
@@ -668,9 +670,9 @@
     const laneBottom = tabY + tabH - 24;
     const laneGap = (laneBottom - laneTop) / 5;
     const laneY = s => laneBottom - s * laneGap;
-    const playheadX = tabX + 120;
-    const lookahead = 3.5;
-    const pxPerSec = (tabW - 140) / lookahead;
+    const playheadX = tabX + 130;
+    const lookahead = 4.0;
+    const pxPerSec = (tabW - 150) / lookahead;
 
     for (let s = 0; s < 6; s++) {
       const y = laneY(s);
@@ -684,7 +686,7 @@
       ctx.fillStyle = STRING_COLORS[s];
       ctx.font = "bold 15px sans-serif";
       ctx.textAlign = "right";
-      ctx.fillText(STRING_NAMES[s], tabX - 18, y + 5);
+      ctx.fillText(STRING_NAMES[s], tabX - 28, y + 5);
     }
 
     ctx.strokeStyle = "#38bdf8";
@@ -705,7 +707,7 @@
       ctx.strokeStyle = isHit ? "#ffffff" : STRING_COLORS[ev.s];
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.roundRect(nx - 34, ny - 14, 68, 28, 8);
+      ctx.roundRect(nx - 36, ny - 14, 72, 28, 8);
       ctx.fill();
       ctx.stroke();
 
@@ -760,7 +762,6 @@
     requestAnimationFrame(tick);
   }
 
-  // Always prioritizes 'strayd' first and merges songs.json without blocking if songs.json is stale/missing
   async function populateFolders() {
     const folders = ["strayd"];
     try {
@@ -788,13 +789,8 @@
 
   async function loadFolderInTab(folderName) {
     const folder = folderName || songFolderSelect.value || "strayd";
-    document.getElementById("dlMp4").href = `${folder}/${folder}.mp4`;
-    document.getElementById("dlJson").href = `${folder}/notes.json`;
-    document.getElementById("dlMid").href = `${folder}/performance.mid`;
-    document.getElementById("dlGp5").href = `${folder}/tab.gp5`;
-    document.getElementById("dlTxt").href = `${folder}/tab.txt`;
-
     let loadedJson = false;
+
     try {
       const jsonRes = await fetch(`${folder}/notes.json`, { cache: "no-store" });
       if (jsonRes.ok) {
@@ -804,18 +800,6 @@
         loadedJson = true;
       }
     } catch (_) {}
-
-    try {
-      const txtRes = await fetch(`${folder}/tab.txt`, { cache: "no-store" });
-      if (txtRes.ok) {
-        tabTxtPreview.textContent = await txtRes.text();
-        tabTxtPreview.classList.remove("hidden");
-      } else {
-        tabTxtPreview.classList.add("hidden");
-      }
-    } catch (_) {
-      tabTxtPreview.classList.add("hidden");
-    }
 
     const candidates = folder === "strayd"
       ? ["strayd/strayd.mp4", "strayd/video.mp4"]
@@ -839,8 +823,8 @@
               seekSlider.max = durationSec.toFixed(2);
             }
             mediaStatusBadge.textContent = loadedJson
-              ? `Ready: ${folder} video and ${events.length} notes`
-              : `Ready: ${folder} video`;
+              ? `Synced video · ${events.length} ${noteFilterMode === "main" ? "main" : "total"} notes`
+              : `${folder} video ready`;
             updateReadout();
             drawVisualizer();
           }, { once: true });
@@ -851,7 +835,7 @@
 
     if (!hasVideo) {
       mediaStatusBadge.textContent = loadedJson
-        ? `Ready: ${events.length} notes loaded`
+        ? `${events.length} notes loaded`
         : `Folder ${folder} selected`;
     }
   }
@@ -860,6 +844,11 @@
     isPlaying = false;
     playPauseBtn.textContent = "Play";
     loadFolderInTab(songFolderSelect.value);
+  });
+
+  noteFilterSelect.addEventListener("change", () => {
+    noteFilterMode = noteFilterSelect.value;
+    rebuildFilteredEvents();
   });
 
   multiFileInput.addEventListener("change", e => {
@@ -880,7 +869,7 @@
             durationSec = stageVideo.duration;
             seekSlider.max = durationSec.toFixed(2);
           }
-          mediaStatusBadge.textContent = `Ready: ${file.name} and ${events.length} notes`;
+          mediaStatusBadge.textContent = `Synced video · ${events.length} notes`;
           updateReadout();
           drawVisualizer();
         };
@@ -891,17 +880,9 @@
             const parsed = JSON.parse(String(reader.result));
             const title = (parsed.source || file.name).replace(/\.[^.]+$/, "");
             applyNotes(parsed, title);
-            mediaStatusBadge.textContent = `Ready: ${events.length} notes loaded`;
           } catch (err) {
             mediaStatusBadge.textContent = "Invalid JSON: " + err.message;
           }
-        };
-        reader.readAsText(file);
-      } else if (lower.endsWith(".txt")) {
-        const reader = new FileReader();
-        reader.onload = () => {
-          tabTxtPreview.textContent = String(reader.result);
-          tabTxtPreview.classList.remove("hidden");
         };
         reader.readAsText(file);
       }
