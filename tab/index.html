@@ -10,7 +10,6 @@
       --surface: #111621;
       --surface-2: #171e2c;
       --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(56, 189, 248, 0.35);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -34,6 +33,18 @@
       min-height: 100vh;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     button:focus-visible,
@@ -168,23 +179,15 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
 
-    .top-deck {
-      display: grid;
-      grid-template-columns: minmax(340px, 540px) 1fr;
-      gap: 18px;
-      align-items: stretch;
-    }
-
-    @media (max-width: 960px) {
-      .top-deck { grid-template-columns: 1fr; }
-    }
-
     .video-box {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
       background: #06080d;
       border: 1px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
-      aspect-ratio: 16 / 10;
+      aspect-ratio: 16 / 9;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -198,50 +201,6 @@
     }
 
     .hidden { display: none !important; }
-
-    .monitor-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .monitor-kicker {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
-    .monitor-note {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-      line-height: 1.2;
-    }
-
-    .monitor-detail {
-      font-size: 14px;
-      color: var(--muted);
-    }
-
-    .monitor-footer {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--muted);
-    }
 
     .scrubber-row {
       display: flex;
@@ -346,33 +305,21 @@
   </div>
 </header>
 
+<div id="srLiveAnnouncement" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
 <main class="stage-wrap" role="main">
   <section class="deck-card" aria-labelledby="stageHeading">
-    <h2 id="stageHeading" class="hidden">Video, Fretboard and Note Track</h2>
+    <h2 id="stageHeading" class="sr-only">Video, Fretboard and Note Track</h2>
 
-    <div class="top-deck">
-      <div class="video-box">
-        <video id="stageVideo" controls playsinline preload="metadata"></video>
-        <div id="noMediaHint" class="hidden" style="padding:20px;text-align:center;color:#cbd5e1;font-size:13px;">
-          Select files with <strong>Load files</strong> or place <code>strayd.mp4</code> and <code>notes.json</code> in <code>tab/strayd/</code>.
-        </div>
-      </div>
-
-      <div class="monitor-box" aria-live="polite" aria-atomic="true">
-        <div>
-          <div class="monitor-kicker">Current Fret &amp; Note</div>
-          <div class="monitor-note" id="nowNotesText">—</div>
-          <div class="monitor-detail" id="nowInstructionText" style="margin-top:6px;">Press Play or Spacebar to begin.</div>
-        </div>
-        <div class="monitor-footer">
-          <span id="upNextText">Up next: —</span>
-          <span id="noteCountLabel">0 notes</span>
-        </div>
+    <div class="video-box">
+      <video id="stageVideo" controls playsinline preload="metadata"></video>
+      <div id="noMediaHint" class="hidden" style="padding:20px;text-align:center;color:#cbd5e1;font-size:13px;">
+        Select files with <strong>Load files</strong> or place <code>strayd.mp4</code> and <code>notes.json</code> in <code>tab/strayd/</code>.
       </div>
     </div>
 
     <div class="scrubber-row">
-      <label for="seekSlider" class="hidden">Timeline position</label>
+      <label for="seekSlider" class="sr-only">Timeline position</label>
       <input type="range" id="seekSlider" aria-label="Timeline position in seconds" min="0" max="25" step="0.01" value="0" />
       <div class="clock" id="timeDisplay">00:00.0 / 00:00.0</div>
     </div>
@@ -416,7 +363,7 @@
   const noteFilterSelect = document.getElementById("noteFilterSelect");
   const songTitleHeading = document.getElementById("songTitleHeading");
   const mediaStatusBadge = document.getElementById("mediaStatusBadge");
-  const noteCountLabel = document.getElementById("noteCountLabel");
+  const srLiveAnnouncement = document.getElementById("srLiveAnnouncement");
   const stageVideo = document.getElementById("stageVideo");
   const noMediaHint = document.getElementById("noMediaHint");
   const seekSlider = document.getElementById("seekSlider");
@@ -424,9 +371,6 @@
   const playPauseBtn = document.getElementById("playPauseBtn");
   const audioModeSelect = document.getElementById("audioModeSelect");
   const multiFileInput = document.getElementById("multiFileInput");
-  const nowNotesText = document.getElementById("nowNotesText");
-  const nowInstructionText = document.getElementById("nowInstructionText");
-  const upNextText = document.getElementById("upNextText");
   const nearbyNotesList = document.getElementById("nearbyNotesList");
   const canvas = document.getElementById("fretboardCanvas");
   const ctx = canvas.getContext("2d");
@@ -519,7 +463,6 @@
   function rebuildFilteredEvents() {
     if (!rawJsonData) return;
     events = parseNotesJson(rawJsonData, noteFilterMode);
-    noteCountLabel.textContent = `${events.length} ${noteFilterMode === "main" ? "main" : "total"} notes`;
     triggeredIds.clear();
     lastAnnouncedKey = "";
     lastNearbyKey = "";
@@ -575,29 +518,18 @@
     timeDisplay.textContent = `${formatTime(currentTime)} / ${formatTime(durationSec)}`;
     const active = events.filter(ev => ev.t <= currentTime && currentTime <= ev.t + ev.dur);
     const activeIds = new Set(active.map(e => e.id));
-    const upcomingList = events.filter(ev => ev.t > currentTime).slice(0, 2);
 
     if (active.length > 0) {
       const sortedActive = [...active].sort((a, b) => b.strength - a.strength);
       const primary = sortedActive[0];
-      const summary = `${primary.noteName} · Fret ${primary.fret} · ${STRING_NUMBERS[primary.s]}`;
-
+      const summary = `${primary.noteName}, fret ${primary.fret}, ${STRING_NUMBERS[primary.s]}`;
       if (summary !== lastAnnouncedKey) {
         lastAnnouncedKey = summary;
-        nowNotesText.textContent = summary;
-        nowInstructionText.textContent = primary.fret === 0
-          ? `Open ${STRING_NUMBERS[primary.s]}`
-          : `Fret ${primary.fret} on ${STRING_NUMBERS[primary.s]}`;
+        srLiveAnnouncement.textContent = summary;
       }
-    } else if (lastAnnouncedKey !== "none") {
-      lastAnnouncedKey = "none";
-      nowNotesText.textContent = "—";
-      nowInstructionText.textContent = isPlaying ? "Playing..." : "Paused.";
+    } else if (lastAnnouncedKey !== "") {
+      lastAnnouncedKey = "";
     }
-
-    upNextText.textContent = upcomingList.length
-      ? "Up next: " + upcomingList.map(u => `${u.noteName} F${u.fret} (${STRING_NAMES[u.s]})`).join(" · ")
-      : "Up next: —";
 
     updateNearbyChips(activeIds);
   }
@@ -607,7 +539,6 @@
     const H = canvas.height;
     ctx.clearRect(0, 0, W, H);
 
-    // Studio fretboard
     const fbX = 120, fbY = 48, fbW = W - 152, fbH = 248;
     ctx.fillStyle = "#1c2436";
     ctx.beginPath();
@@ -621,7 +552,6 @@
     ctx.fillStyle = woodGrad;
     ctx.fillRect(fbX, fbY, fbW, fbH);
 
-    // Nut
     ctx.fillStyle = "#f1f5f9";
     ctx.fillRect(fbX - 6, fbY, 8, fbH);
 
@@ -701,7 +631,6 @@
       ctx.fillText(ev.noteName, x, labelY);
     });
 
-    // Note highway
     const tabX = 120, tabY = 342, tabW = W - 152, tabH = 250;
     ctx.fillStyle = "#111724";
     ctx.beginPath();
