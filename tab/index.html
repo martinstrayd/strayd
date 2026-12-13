@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STRAYD — Guitar Learning &amp; Synced Video Player</title>
+  <title>STRAYD — Synced Video &amp; Fretboard</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -33,7 +33,6 @@
     button:focus-visible,
     select:focus-visible,
     input:focus-visible,
-    a:focus-visible,
     label.file-btn:focus-within {
       outline: 3px solid var(--accent);
       outline-offset: 2px;
@@ -45,7 +44,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 14px 22px;
+      padding: 12px 20px;
       background: rgba(19, 24, 34, 0.96);
       border-bottom: 1px solid var(--border);
       position: sticky;
@@ -68,7 +67,7 @@
       border-radius: 6px;
     }
     .brand h1 {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
     }
 
@@ -90,7 +89,7 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 12px;
+      padding: 7px 11px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -103,30 +102,31 @@
     input[type="file"] { display: none; }
 
     .container {
-      max-width: 1760px;
+      max-width: 1840px;
       margin: 0 auto;
-      padding: 18px 22px 44px;
+      padding: 14px 20px 36px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 18px;
+      padding: 14px 16px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
 
-    .top-grid {
+    .media-hero {
       display: grid;
-      grid-template-columns: minmax(320px, 460px) 1fr;
-      gap: 18px;
-      align-items: stretch;
+      grid-template-columns: minmax(360px, 640px) 1fr;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 12px;
     }
-    @media (max-width: 980px) {
-      .top-grid { grid-template-columns: 1fr; }
+    @media (max-width: 1024px) {
+      .media-hero { grid-template-columns: 1fr; }
     }
 
     .video-stage {
@@ -136,7 +136,7 @@
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
-      aspect-ratio: 16 / 10;
+      aspect-ratio: 16 / 9;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -149,60 +149,40 @@
     }
     .hidden { display: none !important; }
 
-    .coach-panel {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(129, 140, 248, 0.07));
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 12px;
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .coach-meta-row {
+    .sr-live-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
     }
-    .now-label {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      text-transform: uppercase;
+    .sr-live-main {
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .sr-live-next {
+      color: var(--muted);
+      font-size: 13px;
     }
     .pill-status {
       font-size: 12px;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: rgba(56, 189, 248, 0.14);
       color: var(--accent);
       border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-    .now-notes {
-      font-size: 24px;
-      font-weight: 800;
-      color: #ffffff;
-      min-height: 34px;
-    }
-    .now-sub {
-      font-size: 15px;
-      color: #f1f5f9;
-    }
-    .up-next {
-      font-size: 14px;
-      color: var(--muted);
-      padding-top: 10px;
-      border-top: 1px solid rgba(148, 163, 184, 0.25);
     }
 
     .transport {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin: 14px 0 14px;
+      margin: 10px 0 12px;
     }
     .transport input[type="range"] {
       flex: 1;
@@ -211,9 +191,9 @@
     }
     .time-readout {
       font-variant-numeric: tabular-nums;
-      font-size: 14px;
+      font-size: 13px;
       color: var(--muted);
-      min-width: 118px;
+      min-width: 112px;
       text-align: right;
     }
 
@@ -227,19 +207,9 @@
     }
 
     .sequence-bar {
-      margin-top: 14px;
-      background: var(--panel-alt);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-    .sequence-title {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
     }
     .note-chips {
       display: flex;
@@ -247,10 +217,10 @@
       gap: 6px;
     }
     .note-step-btn {
-      background: var(--panel);
+      background: var(--panel-alt);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 6px 10px;
+      padding: 5px 9px;
       font-size: 12px;
       font-weight: 600;
       color: var(--text);
@@ -268,7 +238,7 @@
 <header role="banner">
   <div class="brand">
     <span class="brand-badge" aria-hidden="true">STRAYD</span>
-    <h1 id="songTitleHeading">strayd — Synced Learning Player</h1>
+    <h1 id="songTitleHeading">strayd — Synced Video &amp; Fretboard</h1>
   </div>
 
   <div class="controls-bar" role="region" aria-label="Player controls">
@@ -302,7 +272,7 @@
   <section class="card" aria-labelledby="stageHeading">
     <h2 id="stageHeading" class="hidden">Synced Video, Fretboard and Passing Notes</h2>
 
-    <div class="top-grid">
+    <div class="media-hero">
       <div class="video-stage">
         <video id="stageVideo" controls playsinline preload="metadata"></video>
         <div id="noMediaHint" class="hidden" style="padding:20px;text-align:center;color:#e2e8f0;font-size:14px;">
@@ -310,15 +280,13 @@
         </div>
       </div>
 
-      <div class="coach-panel" aria-live="polite" aria-atomic="true">
-        <div class="coach-meta-row">
-          <span class="now-label">Active Note and Fret</span>
+      <div class="sr-live-bar" aria-live="polite" aria-atomic="true">
+        <div>
           <span class="pill-status" id="mediaStatusBadge" role="status">Starting strayd...</span>
+          <div class="sr-live-main" id="nowNotesText" style="margin-top:6px;">None</div>
+          <div class="sr-live-next" id="nowInstructionText" style="margin-top:2px;">Press Play or Spacebar to start.</div>
+          <div class="sr-live-next" id="upNextText" style="margin-top:6px;">Up next: None</div>
         </div>
-
-        <div class="now-notes" id="nowNotesText">None</div>
-        <div class="now-sub" id="nowInstructionText">Press Play or Spacebar to start.</div>
-        <div class="up-next" id="upNextText">Up next: None</div>
       </div>
     </div>
 
@@ -328,10 +296,9 @@
       <div class="time-readout" id="timeDisplay">00:00.0 / 00:00.0</div>
     </div>
 
-    <canvas id="fretboardCanvas" width="1500" height="650" aria-label="Full guitar fretboard and scrolling passing notes"></canvas>
+    <canvas id="fretboardCanvas" width="1600" height="680" aria-label="Full guitar fretboard and scrolling passing notes"></canvas>
 
-    <div class="sequence-bar" aria-label="Nearby notes timeline">
-      <div class="sequence-title" id="sequenceHeading">Nearby Notes (Click or press Enter to jump to timestamp)</div>
+    <div class="sequence-bar" aria-label="Nearby notes">
       <div class="note-chips" id="nearbyNotesList"></div>
     </div>
   </section>
@@ -478,16 +445,14 @@
     const label = noteFilterMode === "main"
       ? `${events.length} main notes`
       : `${events.length} total notes`;
-    mediaStatusBadge.textContent = hasVideo
-      ? `Synced video · ${label}`
-      : label;
+    mediaStatusBadge.textContent = hasVideo ? `Synced video · ${label}` : label;
     updateReadout();
     drawVisualizer();
   }
 
   function applyNotes(jsonData, title) {
     rawJsonData = jsonData;
-    if (title) songTitleHeading.textContent = `${title} — Synced Learning Player`;
+    if (title) songTitleHeading.textContent = `${title} — Synced Video & Fretboard`;
     rebuildFilteredEvents();
 
     const lastEnd = events.length ? events[events.length - 1].t + events[events.length - 1].dur + 0.8 : 25;
@@ -511,7 +476,7 @@
 
   function updateNearbyChips(activeIds) {
     const startIdx = Math.max(0, events.findIndex(ev => ev.t >= currentTime - 0.5));
-    const windowSlice = events.slice(startIdx, startIdx + 8);
+    const windowSlice = events.slice(startIdx, startIdx + 10);
     const key = windowSlice.map(e => `${e.id}:${activeIds.has(e.id) ? 1 : 0}`).join("|");
     if (key === lastNearbyKey) return;
     lastNearbyKey = key;
@@ -535,7 +500,6 @@
     const upcomingList = events.filter(ev => ev.t > currentTime).slice(0, 2);
 
     if (active.length > 0) {
-      // Prioritize highest-strength note first when multiple notes overlap
       const sortedActive = [...active].sort((a, b) => b.strength - a.strength);
       const primary = sortedActive[0];
       const summary = `${primary.noteName}, fret ${primary.fret}, ${STRING_NUMBERS[primary.s]}`;
@@ -544,12 +508,12 @@
         lastAnnouncedKey = summary;
         nowNotesText.textContent = summary;
         nowInstructionText.textContent = primary.fret === 0
-          ? `Pick open ${STRING_NUMBERS[primary.s]}`
-          : `Press fret ${primary.fret} on ${STRING_NUMBERS[primary.s]}`;
+          ? `Open ${STRING_NUMBERS[primary.s]}`
+          : `Fret ${primary.fret} on ${STRING_NUMBERS[primary.s]}`;
       }
     } else if (lastAnnouncedKey !== "none") {
       lastAnnouncedKey = "none";
-      nowNotesText.textContent = "—";
+      nowNotesText.textContent = "None";
       nowInstructionText.textContent = isPlaying ? "Playing..." : "Paused.";
     }
 
@@ -565,8 +529,7 @@
     const H = canvas.height;
     ctx.clearRect(0, 0, W, H);
 
-    // Top fretboard with safe top/left/bottom margins so nothing ever clips
-    const fbX = 120, fbY = 54, fbW = W - 156, fbH = 260;
+    const fbX = 124, fbY = 56, fbW = W - 160, fbH = 274;
     ctx.fillStyle = "#d6c29f";
     ctx.beginPath();
     ctx.roundRect(fbX - 6, fbY - 6, fbW + 12, fbH + 12, 12);
@@ -652,15 +615,13 @@
       ctx.textAlign = "center";
       ctx.fillText(String(ev.fret), x, y + 6);
 
-      // Keep note badge inside the top margin above the string
       const labelY = Math.max(24, y - 28);
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 15px sans-serif";
       ctx.fillText(ev.noteName, x, labelY);
     });
 
-    // Bottom scrolling passing notes lane
-    const tabX = 120, tabY = 368, tabW = W - 156, tabH = 258;
+    const tabX = 124, tabY = 384, tabW = W - 160, tabH = 270;
     ctx.fillStyle = "#141a26";
     ctx.beginPath();
     ctx.roundRect(tabX, tabY, tabW, tabH, 12);
@@ -670,9 +631,9 @@
     const laneBottom = tabY + tabH - 24;
     const laneGap = (laneBottom - laneTop) / 5;
     const laneY = s => laneBottom - s * laneGap;
-    const playheadX = tabX + 130;
+    const playheadX = tabX + 135;
     const lookahead = 4.0;
-    const pxPerSec = (tabW - 150) / lookahead;
+    const pxPerSec = (tabW - 155) / lookahead;
 
     for (let s = 0; s < 6; s++) {
       const y = laneY(s);
