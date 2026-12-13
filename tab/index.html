@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>STRAYD — Guitar Fretboard, Tab &amp; YouTube Shorts Player</title>
+  <title>STRAYD — Guitar Fretboard, Tab &amp; Player</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -92,7 +92,7 @@
     }
     input[type="text"] {
       font-weight: 400;
-      min-width: 200px;
+      min-width: 190px;
     }
     select, button, .file-btn, a.direct-yt {
       cursor: pointer;
@@ -151,7 +151,7 @@
 
     .top-media-row {
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
+      grid-template-columns: 1.15fr 0.85fr;
       gap: 14px;
       margin-bottom: 14px;
       align-items: stretch;
@@ -295,17 +295,24 @@
 <header role="banner">
   <div class="brand">
     <span class="brand-badge" aria-hidden="true">STRAYD</span>
-    <h1 id="songTitleHeading">Martin Strayd — Fretboard &amp; Shorts Player</h1>
+    <h1 id="songTitleHeading">Martin Strayd — Fretboard &amp; MIDI Player</h1>
   </div>
 
   <div class="controls-bar" role="region" aria-label="Player controls">
     <label for="songSelect" class="pill-status" style="background:transparent;border:none;padding:0;color:var(--muted);">Song</label>
     <select id="songSelect" aria-label="Select Martin Strayd song">
-      <option value="Christmas_Snow_and_Blow_Edit_1" data-yt="K7XE4eGxMQU">Christmas Snow and Blow Edit 1</option>
+      <option value="Christmas_Snow_and_Blow_Edit_1" data-yt="">Christmas Snow and Blow Edit 1</option>
+      <option value="christmas-song-official" data-yt="K7XE4eGxMQU">Christmas Song (Official Short)</option>
       <option value="kundacafe-martin-strayd-singles" data-yt="E6-rWBq_YSA">Kunda Cafe (Martin Strayd)</option>
       <option value="paradise-thailand" data-yt="lxsU3nRT_Dw">Paradise (Thailand) - Martin Strayd</option>
       <option value="i-had-nothing-millionaire" data-yt="WthAxLobNXQ">I Had Nothing / Millionaire - Martin Strayd</option>
       <option value="chibson-guitar-exposed" data-yt="OVw2ddyH8Yk">Chibson Guitar Exposed - Martin Strayd</option>
+    </select>
+
+    <label for="audioModeSelect" class="pill-status" style="background:transparent;border:none;padding:0;color:var(--muted);">Audio</label>
+    <select id="audioModeSelect" aria-label="Select MIDI audio mode">
+      <option value="soft">Soft Note Chime</option>
+      <option value="silent">Silent (No Synth)</option>
     </select>
 
     <input type="text" id="ytUrlInput" aria-label="YouTube or Shorts link" placeholder="Paste YouTube / Shorts URL..." />
@@ -322,15 +329,14 @@
       <input type="file" id="mp4FileInput" accept="video/mp4,video/*" />
     </label>
 
-    <button id="playPauseBtn" type="button" class="primary">Play</button>
-    <button id="synthToggleBtn" type="button" aria-pressed="true">Synth: ON</button>
+    <button id="playPauseBtn" type="button" class="primary">Play MIDI</button>
   </div>
 </header>
 
 <main class="container" role="main">
   <section class="card" aria-labelledby="stageHeading">
     <div class="card-header">
-      <h2 class="card-title" id="stageHeading">Fretboard, Passing Notes &amp; Video</h2>
+      <h2 class="card-title" id="stageHeading">Fretboard, Passing Notes &amp; Media</h2>
       <span class="pill-status" id="mediaStatusBadge" role="status">Ready</span>
     </div>
 
@@ -346,7 +352,7 @@
           allowfullscreen
         ></iframe>
         <div id="noMediaHint" style="padding:20px;text-align:center;color:#94a3b8;font-size:13px;">
-          If YouTube shows Error 153 from a local file, use <strong>Open on YouTube</strong>, run a local server (<code>python -m http.server 8000</code>), or click <strong>Load MP4</strong> and <strong>Load JSON</strong>.
+          Load an <strong>MP4</strong> for frame-synced video + notes, or play <strong>MIDI / Notes</strong> on the fretboard.
         </div>
       </div>
 
@@ -354,7 +360,7 @@
         <div>
           <div class="now-label">Active Note / Fret</div>
           <div class="now-notes" id="nowNotesText">None</div>
-          <div class="now-sub" id="nowInstructionText">Press Play or Spacebar to start playback.</div>
+          <div class="now-sub" id="nowInstructionText">Press Play MIDI or Spacebar to step through notes.</div>
         </div>
         <div class="up-next" id="upNextText">Up next: None</div>
       </div>
@@ -365,7 +371,7 @@
       <div class="time-readout" id="timeDisplay">00:00.0 / 00:00.0</div>
     </div>
 
-    <canvas id="fretboardCanvas" width="1400" height="560" aria-label="Guitar fretboard and scrolling tab visualizer"></canvas>
+    <canvas id="fretboardCanvas" width="1400" height="620" aria-label="Guitar fretboard and scrolling tab visualizer"></canvas>
   </section>
 
   <aside class="side-section" aria-label="Tuning and Martin Strayd Shorts">
@@ -387,7 +393,7 @@
       <div class="yt-presets">
         <button type="button" class="yt-preset-btn" data-yt="E6-rWBq_YSA" data-title="Kunda Cafe (Martin Strayd)">Kunda Cafe (Short)</button>
         <button type="button" class="yt-preset-btn" data-yt="lxsU3nRT_Dw" data-title="Paradise (Thailand) - Martin Strayd">Paradise (Thailand) (Short)</button>
-        <button type="button" class="yt-preset-btn" data-yt="K7XE4eGxMQU" data-title="Christmas Song - Martin Strayd">Christmas Song (Short)</button>
+        <button type="button" class="yt-preset-btn" data-yt="K7XE4eGxMQU" data-title="Christmas Song (Official Short)">Christmas Song (Short)</button>
         <button type="button" class="yt-preset-btn" data-yt="WthAxLobNXQ" data-title="I Had Nothing / Millionaire - Martin Strayd">I Had Nothing / Millionaire (Short)</button>
         <button type="button" class="yt-preset-btn" data-yt="OVw2ddyH8Yk" data-title="Chibson Guitar Exposed - Martin Strayd">Chibson Guitar Exposed (Short)</button>
       </div>
@@ -396,6 +402,7 @@
 </main>
 
 <script>
+  const STORAGE_KEY = "strayd_tab_player_state_v2";
   const OPEN_STRING_MIDI = [40, 45, 50, 55, 59, 64];
   const STRING_NAMES = ["E2", "A2", "D3", "G3", "B3", "E4"];
   const STRING_NUMBERS = ["6th (Low E)", "5th (A)", "4th (D)", "3rd (G)", "2nd (B)", "1st (High E)"];
@@ -408,12 +415,14 @@
   let currentTime = 0;
   let isPlaying = false;
   let hasLocalVideo = false;
-  let synthEnabled = true;
+  let hasYouTubeVideo = false;
+  let audioMode = "soft";
   let lastFrameTs = null;
   let triggeredIds = new Set();
   let audioCtx = null;
 
   const songSelect = document.getElementById("songSelect");
+  const audioModeSelect = document.getElementById("audioModeSelect");
   const songTitleHeading = document.getElementById("songTitleHeading");
   const ytUrlInput = document.getElementById("ytUrlInput");
   const loadYtBtn = document.getElementById("loadYtBtn");
@@ -426,12 +435,34 @@
   const seekSlider = document.getElementById("seekSlider");
   const timeDisplay = document.getElementById("timeDisplay");
   const playPauseBtn = document.getElementById("playPauseBtn");
-  const synthToggleBtn = document.getElementById("synthToggleBtn");
   const nowNotesText = document.getElementById("nowNotesText");
   const nowInstructionText = document.getElementById("nowInstructionText");
   const upNextText = document.getElementById("upNextText");
   const canvas = document.getElementById("fretboardCanvas");
   const ctx = canvas.getContext("2d");
+
+  function savePlayerState(extra = {}) {
+    try {
+      const current = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      const next = {
+        ...current,
+        folder: songSelect.value,
+        ytUrl: ytUrlInput.value.trim(),
+        title: songTitleHeading.textContent,
+        audioMode: audioModeSelect.value,
+        ...extra
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch (_) {}
+  }
+
+  function loadSavedState() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    } catch (_) {
+      return {};
+    }
+  }
 
   function parseYouTubeId(input) {
     if (!input) return null;
@@ -447,22 +478,29 @@
     return null;
   }
 
+  function clearYouTubePlayer() {
+    hasYouTubeVideo = false;
+    ytFrame.src = "";
+    ytFrame.classList.add("hidden");
+    noMediaHint.classList.remove("hidden");
+  }
+
   function loadYouTubeById(vid, labelText) {
     if (!vid) {
-      mediaStatusBadge.textContent = "Invalid YouTube Link";
+      clearYouTubePlayer();
       return;
     }
     watchDirectYtLink.href = `https://www.youtube.com/shorts/${vid}`;
     hasLocalVideo = false;
+    hasYouTubeVideo = true;
     stageVideo.classList.add("hidden");
     stageVideo.pause();
-    noMediaHint.classList.remove("hidden");
+    noMediaHint.classList.add("hidden");
     ytFrame.classList.remove("hidden");
     ytFrame.src = `https://www.youtube.com/embed/${vid}?rel=0`;
     if (labelText) songTitleHeading.textContent = labelText;
-    mediaStatusBadge.textContent = window.location.protocol === "file:"
-      ? `Local file:// (Error 153 possible) — ${vid}`
-      : `YouTube Video Ready (${vid})`;
+    mediaStatusBadge.textContent = `YouTube Video (${vid}) — MIDI clock independent`;
+    savePlayerState({ ytUrl: `https://www.youtube.com/shorts/${vid}`, title: songTitleHeading.textContent });
   }
 
   function midiToNoteName(midi) {
@@ -477,8 +515,8 @@
     return `${String(mins).padStart(2, "0")}:${rem}`;
   }
 
-  function pluckSynthNote(midi, dur = 0.45) {
-    if (!synthEnabled) return;
+  function playSoftNote(midi, dur = 0.35) {
+    if (audioMode !== "soft") return;
     if (!audioCtx) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AudioContext();
@@ -487,33 +525,21 @@
 
     const now = audioCtx.currentTime;
     const freq = 440 * Math.pow(2, (midi - 69) / 12);
-    const osc1 = audioCtx.createOscillator();
-    const osc2 = audioCtx.createOscillator();
-    const filter = audioCtx.createBiquadFilter();
+    const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
 
-    osc1.type = "triangle";
-    osc2.type = "sawtooth";
-    osc1.frequency.setValueAtTime(freq, now);
-    osc2.frequency.setValueAtTime(freq, now);
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
 
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(Math.min(4200, freq * 6), now);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(280, freq * 1.4), now + dur);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0005, now + Math.min(dur, 0.55));
 
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.22, now + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + dur + 0.15);
-
-    osc1.connect(filter);
-    osc2.connect(filter);
-    filter.connect(gain);
+    osc.connect(gain);
     gain.connect(audioCtx.destination);
 
-    osc1.start(now);
-    osc2.start(now);
-    osc1.stop(now + dur + 0.18);
-    osc2.stop(now + dur + 0.18);
+    osc.start(now);
+    osc.stop(now + Math.min(dur, 0.6));
   }
 
   function collectNotes(node, out) {
@@ -576,6 +602,7 @@
     seekSlider.max = durationSec.toFixed(2);
     seekTo(0);
     drawVisualizer();
+    savePlayerState({ title });
   }
 
   function seekTo(sec) {
@@ -621,7 +648,7 @@
     const H = canvas.height;
     ctx.clearRect(0, 0, W, H);
 
-    const fbX = 104, fbY = 28, fbW = W - 136, fbH = 265;
+    const fbX = 104, fbY = 26, fbW = W - 136, fbH = 265;
     ctx.fillStyle = "#d6c29f";
     ctx.beginPath();
     ctx.roundRect(fbX - 6, fbY - 6, fbW + 12, fbH + 12, 12);
@@ -666,7 +693,7 @@
 
       if ([1, 3, 5, 7, 9, 12, 15, 17].includes(f)) {
         ctx.fillStyle = "#cbd5e1";
-        ctx.fillText(String(f), cx, fbY + fbH + 24);
+        ctx.fillText(String(f), cx, fbY + fbH + 22);
       }
     }
 
@@ -712,14 +739,16 @@
       ctx.fillText(ev.noteName, x, y - 27);
     });
 
-    const tabX = 104, tabY = 342, tabW = W - 136, tabH = 192;
+    const tabX = 104, tabY = 344, tabW = W - 136, tabH = 248;
     ctx.fillStyle = "#141a26";
     ctx.beginPath();
     ctx.roundRect(tabX, tabY, tabW, tabH, 12);
     ctx.fill();
 
-    const laneGap = (tabH - 34) / 5;
-    const laneY = s => tabY + tabH - 17 - s * laneGap;
+    const laneTop = tabY + 24;
+    const laneBottom = tabY + tabH - 24;
+    const laneGap = (laneBottom - laneTop) / 5;
+    const laneY = s => laneBottom - s * laneGap;
     const playheadX = tabX + 120;
     const lookahead = 4.0;
     const pxPerSec = (tabW - 140) / lookahead;
@@ -757,7 +786,7 @@
       ctx.strokeStyle = isHit ? "#ffffff" : STRING_COLORS[ev.s];
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.roundRect(nx - 34, ny - 15, 68, 30, 8);
+      ctx.roundRect(nx - 34, ny - 14, 68, 28, 8);
       ctx.fill();
       ctx.stroke();
 
@@ -780,16 +809,14 @@
         if (currentTime >= durationSec) {
           currentTime = 0;
           isPlaying = false;
-          playPauseBtn.textContent = "Play";
+          playPauseBtn.textContent = "Play MIDI";
         }
-        if (!hasLocalVideo) {
-          events.forEach(ev => {
-            if (!triggeredIds.has(ev.id) && ev.t <= currentTime && currentTime <= ev.t + 0.08) {
-              triggeredIds.add(ev.id);
-              pluckSynthNote(ev.midi, ev.dur);
-            }
-          });
-        }
+        events.forEach(ev => {
+          if (!triggeredIds.has(ev.id) && ev.t <= currentTime && currentTime <= ev.t + 0.08) {
+            triggeredIds.add(ev.id);
+            playSoftNote(ev.midi, ev.dur);
+          }
+        });
       }
       seekSlider.value = currentTime.toFixed(2);
       updateReadout();
@@ -800,11 +827,11 @@
     requestAnimationFrame(tick);
   }
 
-  async function loadCatalogAndSong(folderName) {
+  async function loadCatalogAndSong(folderName, applySavedYt = false) {
     mediaStatusBadge.textContent = "Loading song...";
     let catalog = [];
     try {
-      const catalogRes = await fetch("songs.json");
+      const catalogRes = await fetch("songs.json", { cache: "no-store" });
       if (catalogRes.ok) {
         const list = await catalogRes.json();
         if (Array.isArray(list) && list.length > 0) {
@@ -819,11 +846,13 @@
               const opt = document.createElement("option");
               opt.value = id;
               opt.textContent = label;
-              if (ytId) opt.dataset.yt = ytId;
+              opt.dataset.yt = ytId;
               songSelect.appendChild(opt);
             }
           });
-          if (prev) songSelect.value = prev;
+          if (prev && [...songSelect.options].some(o => o.value === prev)) {
+            songSelect.value = prev;
+          }
         }
       }
     } catch (_) {}
@@ -843,36 +872,57 @@
       try {
         const head = await fetch(candidate, { method: "HEAD" });
         if (head.ok) {
-          ytFrame.classList.add("hidden");
-          noMediaHint.classList.add("hidden");
+          clearYouTubePlayer();
           stageVideo.src = candidate;
           stageVideo.classList.remove("hidden");
           hasLocalVideo = true;
-          mediaStatusBadge.textContent = "Local MP4 Ready";
+          mediaStatusBadge.textContent = "Local MP4 Synced";
           break;
         }
       } catch (_) {}
     }
 
-    if (!hasLocalVideo && defaultYtId) {
-      loadYouTubeById(defaultYtId, prettyTitle);
-      ytUrlInput.value = `https://www.youtube.com/shorts/${defaultYtId}`;
+    const saved = loadSavedState();
+    const savedVid = applySavedYt && saved.ytUrl ? parseYouTubeId(saved.ytUrl) : null;
+    const activeVid = savedVid || defaultYtId;
+
+    if (!hasLocalVideo) {
+      if (activeVid) {
+        ytUrlInput.value = `https://www.youtube.com/shorts/${activeVid}`;
+        loadYouTubeById(activeVid, prettyTitle);
+      } else {
+        ytUrlInput.value = "";
+        clearYouTubePlayer();
+      }
     }
 
     try {
-      const res = await fetch(`${chosen}/notes.json`);
+      const res = await fetch(`${chosen}/notes.json`, { cache: "no-store" });
       if (!res.ok) throw new Error("notes.json not found");
       const data = await res.json();
       applyParsedJson(data, prettyTitle);
     } catch (_) {
-      nowInstructionText.textContent = "Click Load JSON to load notes.json for this song, or press Play for synth audio.";
+      events = [];
+      noteCountLabel.textContent = "0 notes loaded";
+      drawVisualizer();
+      if (!hasLocalVideo && !hasYouTubeVideo) {
+        mediaStatusBadge.textContent = "MIDI / Notes Ready";
+      }
+      nowInstructionText.textContent = "Use Load JSON to load notes.json, or Load MP4 for synced video.";
     }
+
+    savePlayerState({ folder: chosen, title: prettyTitle });
   }
 
   songSelect.addEventListener("change", () => {
     isPlaying = false;
-    playPauseBtn.textContent = "Play";
-    loadCatalogAndSong(songSelect.value);
+    playPauseBtn.textContent = "Play MIDI";
+    loadCatalogAndSong(songSelect.value, false);
+  });
+
+  audioModeSelect.addEventListener("change", () => {
+    audioMode = audioModeSelect.value;
+    savePlayerState({ audioMode });
   });
 
   loadYtBtn.addEventListener("click", () => {
@@ -891,17 +941,11 @@
 
   playPauseBtn.addEventListener("click", () => {
     isPlaying = !isPlaying;
-    playPauseBtn.textContent = isPlaying ? "Pause" : "Play";
+    playPauseBtn.textContent = isPlaying ? "Pause MIDI" : "Play MIDI";
     if (hasLocalVideo) {
       if (isPlaying) stageVideo.play();
       else stageVideo.pause();
     }
-  });
-
-  synthToggleBtn.addEventListener("click", () => {
-    synthEnabled = !synthEnabled;
-    synthToggleBtn.setAttribute("aria-pressed", String(synthEnabled));
-    synthToggleBtn.textContent = synthEnabled ? "Synth: ON" : "Synth: OFF";
   });
 
   document.addEventListener("keydown", e => {
@@ -942,15 +986,22 @@
   mp4FileInput.addEventListener("change", e => {
     const file = e.target.files?.[0];
     if (!file) return;
-    ytFrame.classList.add("hidden");
-    noMediaHint.classList.add("hidden");
+    clearYouTubePlayer();
     stageVideo.src = URL.createObjectURL(file);
     stageVideo.classList.remove("hidden");
     hasLocalVideo = true;
-    mediaStatusBadge.textContent = "Local MP4 Loaded";
+    mediaStatusBadge.textContent = "Local MP4 Synced";
   });
 
-  loadCatalogAndSong();
+  const initialSaved = loadSavedState();
+  if (initialSaved.folder && [...songSelect.options].some(o => o.value === initialSaved.folder)) {
+    songSelect.value = initialSaved.folder;
+  }
+  if (initialSaved.audioMode && ["soft", "silent"].includes(initialSaved.audioMode)) {
+    audioMode = initialSaved.audioMode;
+    audioModeSelect.value = initialSaved.audioMode;
+  }
+  loadCatalogAndSong(songSelect.value, true);
   requestAnimationFrame(tick);
 </script>
 </body>
